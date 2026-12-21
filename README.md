@@ -170,7 +170,16 @@ print(json.dumps(my_tool.to_json_schema_spec(), ensure_ascii=False, indent=2))
 - Python 3.12
 - Ollama, `qwen3:8b`
 
-## Course
+## License and attribution
 
-Microsoft, [*AI Agents for Beginners*](https://github.com/microsoft/ai-agents-for-beginners) (MIT).
-This repo contains independently written exercises and notes, not course material.
+This repo is MIT licensed — see [LICENSE](LICENSE).
+
+The exercises and notes are my own, written against the course rather than copied from
+it, **with one exception**: `get_destinations()` and its list of ten destinations, used by
+the travel-agent exercises in both lessons, is taken verbatim from the course samples.
+
+> Microsoft, [*AI Agents for Beginners*](https://github.com/microsoft/ai-agents-for-beginners)
+> — MIT License, Copyright (c) Microsoft Corporation.
+
+The notebook under `02-explore-agentic-frameworks` in the course that defines
+`check_destination_availability()` is discussed in the notes above but not reproduced here.
