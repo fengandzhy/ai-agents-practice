@@ -1,0 +1,4 @@
+# 练习只需要 Agent Framework 的核心 + OpenAI 兼容客户端。
+# 课程仓库那份 requirements.txt 还含 azure-*、chromadb 等，这里用不到。
+agent-framework-core==1.26.0
+agent-framework-openai==1.18.2

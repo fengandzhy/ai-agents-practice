@@ -1,0 +1,7 @@
+#!/bin/sh
+# 用本目录的 .venv 跑练习脚本。
+#   ./run 01-what-is-an-agent/ex01_llm_vs_agent.py
+cd "$(dirname "$0")" || exit 1
+PY=./.venv/bin/python
+[ -x "$PY" ] || { echo "没有 .venv，先跑: uv venv --python 3.12 && uv pip install -r requirements.txt"; exit 1; }
+exec "$PY" "$@"

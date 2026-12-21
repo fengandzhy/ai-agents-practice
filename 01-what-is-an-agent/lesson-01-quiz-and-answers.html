@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>AI Agents for Beginners · 第 01 课 测验与答案</title>
+<style>
+@page { size: A4; margin: 16mm 14mm 16mm 14mm; }
+* { box-sizing: border-box; }
+body { font-family: "PingFang SC","Hiragino Sans GB","Heiti SC",sans-serif;
+       font-size: 10.5pt; line-height: 1.75; color: #1a1a1a; margin: 0; }
+code, pre { font-family: "SF Mono","Menlo","Consolas",monospace; }
+code { background: #f2f3f5; padding: 1px 4px; border-radius: 3px; font-size: 9pt; }
+pre { background: #f7f8fa; border: 1px solid #e3e5e8; border-left: 3px solid #999;
+      border-radius: 4px; padding: 8px 11px; font-size: 8.6pt; line-height: 1.6;
+      overflow-x: auto; white-space: pre-wrap; margin: 9px 0; }
+pre code { background: none; padding: 0; font-size: inherit; }
+h1 { font-size: 21pt; margin: 0 0 4px; letter-spacing: -0.3px; }
+h2 { font-size: 13.5pt; margin: 26px 0 10px; padding-bottom: 5px;
+     border-bottom: 2px solid #1a1a1a; page-break-after: avoid; }
+h3 { font-size: 11.5pt; margin: 16px 0 7px; page-break-after: avoid; }
+h4 { font-size: 10.5pt; margin: 12px 0 5px; color: #333; page-break-after: avoid; }
+p { margin: 7px 0; }
+ul, ol { margin: 7px 0; padding-left: 21px; }
+li { margin: 3px 0; }
+table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 9.3pt;
+        page-break-inside: avoid; }
+th, td { border: 1px solid #d8dade; padding: 5px 8px; text-align: left; vertical-align: top; }
+th { background: #f2f3f5; font-weight: 600; }
+blockquote { margin: 9px 0; padding: 7px 12px; background: #fcfaf4;
+             border-left: 3px solid #d4b483; color: #3d3528; font-size: 9.8pt; }
+hr { border: none; border-top: 1px solid #e3e5e8; margin: 20px 0; }
+
+.cover { padding: 48px 0 20px; border-bottom: 3px solid #1a1a1a; margin-bottom: 8px; }
+.sub { color: #666; font-size: 11pt; margin-top: 6px; }
+.meta { color: #888; font-size: 9pt; margin-top: 18px; line-height: 1.9; }
+
+.q { background: #eef3f8; border: 1px solid #c9d8e6; border-radius: 5px;
+     padding: 10px 14px; margin: 16px 0 12px; page-break-inside: avoid; }
+.q .tag { display: inline-block; background: #2c5f8d; color: #fff; font-size: 8.3pt;
+          font-weight: 600; padding: 2px 8px; border-radius: 3px; margin-bottom: 6px;
+          letter-spacing: 0.4px; }
+.q p:last-child { margin-bottom: 0; }
+.q pre { background: #fff; border-color: #c9d8e6; border-left-color: #2c5f8d; }
+
+.mine { border-left: 3px solid #c0c4c9; padding: 2px 0 2px 12px; margin: 12px 0;
+        color: #4a4f55; font-size: 9.8pt; }
+.mine .lbl { font-weight: 600; color: #6b7076; font-size: 8.6pt;
+             letter-spacing: 0.5px; display: block; margin-bottom: 2px; }
+
+.ans { border-left: 3px solid #2e7d4f; padding: 2px 0 2px 12px; margin: 12px 0; }
+.ans .lbl { font-weight: 600; color: #2e7d4f; font-size: 8.6pt;
+            letter-spacing: 0.5px; display: block; margin-bottom: 3px; }
+
+.key { background: #fff8e6; border: 1px solid #e8d49a; border-radius: 4px;
+       padding: 9px 13px; margin: 12px 0; page-break-inside: avoid; }
+.key .lbl { font-weight: 700; font-size: 8.8pt; color: #8a6d1f;
+            letter-spacing: 0.5px; display: block; margin-bottom: 3px; }
+
+.ok   { color: #2e7d4f; font-weight: 600; }
+.bad  { color: #c0392b; font-weight: 600; }
+.warn { color: #b8860b; font-weight: 600; }
+.pg { page-break-before: always; }
+</style></head><body>
+
+<div class="cover">
+<h1>AI Agents for Beginners</h1>
+<div class="sub">第 01 课 · What Is an AI Agent — 测验与答案全集</div>
+<div class="meta">
+两组测验,共 12 题 &nbsp;·&nbsp; 含本人作答、批改与标准答案<br>
+环境:Microsoft Agent Framework + Ollama / qwen3:8b(本地模型)<br>
+生成日期:2026-12-19
+</div>
+</div>
+
+<blockquote>
+<b>怎么用这份材料:</b>先把蓝框里的题重做一遍,写下答案,再翻绿色区域对照。
+<b>「我的答案」是第一次作答的原样,其中有错 —— 别照着背。</b>
+黄色方框是必须记住的结论。
+</blockquote>
+
+<h2>第一组 · 概念测验(6 题)</h2>
+
+<!-- ===== A1 ===== -->
+<div class="q"><span class="tag">第 1 题 · 机制</span>
+<p>下面这个工具注册了,但 agent 问到天气时从来不调用它。最可能的原因是什么?</p>
+<pre><code>@tool(approval_mode="never_require")
+def fetch(city: str) -&gt; str:
+    """工具函数"""
+    return weather_api.get(city)</code></pre>
+</div>
+
+<div class="mine"><span class="lbl">我的答案</span>
+第一次:「LLM 决定调用 tools,它没有调用……那是 prompt 写错了?」<span class="bad">✗</span><br>
+第二次:「LLM 是根据工具的函数名和描述来判定的。这里函数名和描述都很模糊,因此它不会被调用。」<span class="ok">✓</span>
+</div>
+
+<div class="ans"><span class="lbl">标准答案</span>
+<p><b>函数名 <code>fetch</code> 和 docstring「工具函数」都没有任何语义信息。</b>模型选工具的唯一依据,就是请求里 <code>tools</code> 数组中的 name + description + parameters。这两样都是空话,模型认不出它和"天气"有关。</p>
+<p>改法:</p>
+<pre><code>def get_current_weather(city: str) -&gt; str:
+    """Get the current weather for a city.
+    Use whenever the user asks about temperature, rain, or conditions."""</code></pre>
+<p><b>注意不是改 <code>instructions</code>。</b>工具选择由 <code>tools</code> 那一栏驱动,不是 system 那一栏 —— 见第 6 题。</p>
+</div>
+
+<!-- ===== A2 ===== -->
+<div class="q"><span class="tag">第 2 题 · 分类</span>
+<p>四个工具,分别判断<b>传感器 / 执行器 / 纯计算</b>,以及 <code>approval_mode</code> 该设什么。</p>
+<pre><code>a) def get_invoice(invoice_id: str) -&gt; dict      # 从数据库读一张发票
+b) def create_draft_reply(text: str) -&gt; str     # 在邮箱里存一封草稿(未发送)
+c) def rebuild_search_index() -&gt; str            # 重建整个向量索引,约 40 分钟
+d) def get_download_link(doc_id: str) -&gt; str    # 生成任何人可用的下载链接</code></pre>
+<p>d 有陷阱。</p>
+</div>
+
+<div class="mine"><span class="lbl">我的答案</span>
+a) 传感器 <span class="ok">✓</span>&nbsp;&nbsp;
+b) 执行器,<b>要人工审核</b> <span class="warn">⚠ 分类对,审批错</span>&nbsp;&nbsp;
+c) <b>纯计算,它和 LLM 没有参与</b> <span class="bad">✗</span>&nbsp;&nbsp;
+d) 执行器,需要人工审核 <span class="ok">✓</span>(理由偏:答成了"内容和大小")
+</div>
+
+<div class="ans"><span class="lbl">标准答案</span>
+<table>
+<tr><th>工具</th><th>类型</th><th>approval_mode</th><th>关键</th></tr>
+<tr><td>a) get_invoice</td><td>传感器</td><td>never_require</td><td>只读。但要限定"能读哪些"(ACL 过滤)</td></tr>
+<tr><td>b) create_draft_reply</td><td><b>执行器</b></td><td><b>never_require</b></td><td>草稿可逆,而且<b>草稿本身就是审批机制</b></td></tr>
+<tr><td>c) rebuild_search_index</td><td><b>执行器</b>(最高危)</td><td><b>根本别给</b></td><td>不可逆、40 分钟、影响全体用户</td></tr>
+<tr><td>d) get_download_link</td><td><b>执行器</b></td><td>always_require</td><td>名字像 get_*,实质是创建一个绕过权限系统的凭证</td></tr>
+</table>
+
+<h4>b 的要点:草稿 = 更好的审批</h4>
+<pre><code>方案 A: agent 直接发信 + always_require
+        → 每封信都弹窗问人,agent 等于没用
+方案 B: agent 写草稿(never_require)+ 人在邮箱里点发送
+        → 人照样把了关,但 agent 可以全速跑   ← 实战常用</code></pre>
+<p>审批该加在 <code>send_reply()</code> 上,不是 <code>create_draft_reply()</code> 上。</p>
+
+<h4>c 的要点:两个误解</h4>
+<p>「LLM 没参与 = 纯计算」是错的 —— <b>所有工具都是 LLM 调的,这是工具的定义。</b>纯计算的标准是<b>不碰外部世界,输入相同输出必定相同</b>(如 <code>calculate_tax</code>)。</p>
+<p>而 <code>rebuild_search_index()</code> 重写了所有人都在查的索引,中途失败索引可能是坏的 —— 它是风险最高的执行器。</p>
+</div>
+
+<div class="key"><span class="lbl">必记</span>
+<b>最强的防线是不把它放进 <code>tools</code> 列表。</b>不是所有能写成函数的东西都该给 agent。重建索引是运维任务:定时跑、有人盯、失败能回滚。<b>不给,比给了再审批更安全。</b>
+</div>
+
+<div class="key"><span class="lbl">必记 · 两条正交的轴</span>
+<table style="margin:4px 0">
+<tr><th>轴</th><th>问题</th><th>决定</th></tr>
+<tr><td><b>定义轴</b></td><td>改变外部世界了吗?</td><td>传感器 / 执行器</td></tr>
+<tr><td><b>风险轴</b></td><td>可逆吗?后果大吗?</td><td><code>approval_mode</code></td></tr>
+</table>
+<b>可逆性不能告诉你它是什么,只能告诉你它有多危险。</b>「可逆的执行器」(存草稿、建工单、写日志、打标签)是最常见的一类生产工具,通常 <code>never_require</code>。
+</div>
+
+<!-- ===== A3 ===== -->
+<div class="q"><span class="tag">第 3 题 · 循环归属</span>
+<p>一个 agent 配了工具,用户提问后它调了两次工具才给出答案。</p>
+<p><b>这两次调用之间,"决定要再调一次"这个判断是谁做的?执行这个决定的又是谁?</b></p>
+</div>
+
+<div class="mine"><span class="lbl">我的答案</span>
+「判定的是 LLM,执行的是工具自己。」<span class="warn">⚠ 漏了框架这一方</span>
+</div>
+
+<div class="ans"><span class="lbl">标准答案</span>
+<p><b>是三方,不是两方。</b></p>
+<table>
+<tr><th>角色</th><th>干什么</th><th>不干什么</th></tr>
+<tr><td><b>LLM</b></td><td>判断要不要再调、调哪个、参数填什么</td><td><b>什么都不执行。</b>它只吐出一段表达意图的文本</td></tr>
+<tr><td><b>框架 / 编排代码</b></td><td>组装 tools schema、解析 tool_calls、<b>调用函数</b>、捕获异常、把结果塞回历史、决定是否再发一轮</td><td>不做任何语义判断</td></tr>
+<tr><td><b>工具函数</b></td><td>被调用,返回值</td><td>完全被动,不知道自己在 agent 里</td></tr>
+</table>
+<p><b>所以:是 LLM 决定停,框架负责执行这个决定。</b>框架看 LLM 的回复里有没有 <code>tool_calls</code> —— 有就执行并再发一轮,没有(纯文本)就停,把文本给用户。</p>
+</div>
+
+<div class="pg"></div>
+
+<!-- ===== A4 ===== -->
+<div class="q"><span class="tag">第 4 题 · 失败模式</span>
+<p>你的 RAG 服务上线了。检索工具因为数据库密码过期,连续三天每次调用都抛异常。</p>
+<p>但你的监控面板全绿,用户也没大规模投诉。<b>为什么?这两件事分别是怎么发生的?</b></p>
+</div>
+
+<div class="mine"><span class="lbl">我的答案</span>「我不会。」<span class="bad">✗</span></div>
+
+<div class="ans"><span class="lbl">标准答案</span>
+<h4>为什么监控全绿 —— 框架把异常吞了</h4>
+<table>
+<tr><th>监控项</th><th>实际状态</th></tr>
+<tr><td>进程活着吗</td><td>✅ 活着</td></tr>
+<tr><td>HTTP 返回码</td><td>✅ 200</td></tr>
+<tr><td>响应延迟</td><td>✅ 正常,<b>甚至更快</b>(连不上数据库,立刻抛)</td></tr>
+<tr><td>错误率</td><td>✅ 0%</td></tr>
+</table>
+<p>你的服务确实没出错 —— 出错的是它调的工具,而那个错误被框架接住、转成文本、喂给了模型:</p>
+<pre><code>Function 'get_current_time' raised an exception; returning an error result to the model.</code></pre>
+<p><b>框架的设计哲学是「让 agent 继续运转」,不是「快速失败」。</b>对用户体验是好事,对运维是灾难。注意延迟那条:P99 可能不升反降,<b>看起来像性能优化了</b>。</p>
+
+<h4>为什么用户不投诉 —— 只读系统里「故障」和「查不到」长得一样</h4>
+<p><b>情况一(好一点的)</b>:"抱歉,我暂时无法找到相关信息。" → 用户以为库里没有,换个问法或去问同事。</p>
+<p><b>情况二(真正可怕的)</b>:"根据公司政策,退货期限为 30 天……" → <b>检索什么都没返回,模型用训练数据编了一个。</b>听起来很专业,用户信了。</p>
+<p><b>用户不投诉,是因为他们不知道答案是错的。</b></p>
+
+<h4>对比:有执行器的系统不会这样</h4>
+<pre><code>退款工具挂了 → 钱没到账 → 用户第二天就打电话 → 你 24 小时内知道</code></pre>
+<p><b>执行器有天然的反馈回路,只读系统没有。</b>这是「只读 = 安全」这个直觉最危险的地方。</p>
+
+<h4>四条防线</h4>
+<table>
+<tr><th>#</th><th>做法</th><th>防的是</th></tr>
+<tr><td>1</td><td>工具内部 <code>try/except</code> + 自己上报 metrics</td><td>别依赖框架日志</td></tr>
+<tr><td>2</td><td>监控「工具成功率」,不只监控服务健康度</td><td>业务指标 vs 技术指标</td></tr>
+<tr><td>3</td><td>答案必须带出处,拿不到出处的打标或拒答</td><td>情况二(编答案)</td></tr>
+<tr><td>4</td><td><b>合成监控 / canary query</b></td><td>端到端,最有效</td></tr>
+</table>
+<pre><code># 每 5 分钟跑一次
+answer = agent.run("公司的退货期限是多少天?")
+assert "30" in answer and "政策手册 v3.2" in citations   # 对不上 → 告警</code></pre>
+<p>它检查的不是"服务活着吗",是<b>"这个系统还在说真话吗"</b>。传统服务不需要这个,因为传统服务不会编。</p>
+</div>
+
+<div class="key"><span class="lbl">必记</span>
+<b>诚实是模型的选择,不是系统的保证。</b>而且 —— <b>故障也不会自己浮出来,你得主动去捞。</b>
+</div>
+
+<!-- ===== A5 ===== -->
+<div class="q"><span class="tag">第 5 题 · 该不该用 agent</span>
+<p>客户要求:「把每天收到的 200 封邮件,按『投诉 / 咨询 / 退货 / 其他』四类打标签。」</p>
+<p><b>该用 agent 吗?为什么?</b></p>
+</div>
+
+<div class="mine"><span class="lbl">我的答案</span>
+「该用 agent,但必须人工确认之后才能打标签。」<span class="warn">⚠ 识别出执行器,但主要考点没碰到</span>
+</div>
+
+<div class="ans"><span class="lbl">标准答案</span>
+<p><b>不该用 agent。分类是一次 LLM 调用就能完成的事</b> —— 没有工具、没有多步、没有"下一步做什么"的判断。</p>
+<pre><code>for email in emails:              # ← 这是个 for 循环
+    label = llm.classify(email)   # ← 一次调用,完事
+    apply_label(email, label)</code></pre>
+<p><b><code>for</code> 循环不是 agent 循环。</b></p>
+<table>
+<tr><th></th><th>agent 循环</th><th>这里的 for 循环</th></tr>
+<tr><td>谁决定下一步</td><td>模型</td><td>你的代码,写死的</td></tr>
+<tr><td>要几轮</td><td>不确定</td><td>恰好 200 次</td></tr>
+<tr><td>要工具吗</td><td>要</td><td>不要</td></tr>
+</table>
+<p>套上 agent 框架,你得到的是:慢 5 倍、贵 3 倍、结果一样。</p>
+
+<h4>关于「人工确认」:反应过度了</h4>
+<p>打标签<b>完全可逆</b>。可逆的执行器全量人工确认 = 自动化价值归零 —— 200 封信每封都弹窗,人还是要看 200 次,<b>你没有自动化,只是给人换了个界面</b>。</p>
+<p>但这个直觉有个合理版本 —— <b>分阶段</b>:</p>
+<pre><code>第一阶段(1-2 周)  全部人工确认 → 收准确率数据、建立信任
+                   ↓ 测出准确率 95%
+第二阶段           高置信度自动打标(约 85%)
+                   低置信度进人工队列(约 15%)
+                   ↓
+终态               抽样复核,不再逐条确认</code></pre>
+<p><b>「全量人工确认」是过渡期措施,不是终态。</b>写成终态,客户三个月后会问"那我雇你做这个干什么"。</p>
+
+<h4>什么情况下会真的需要 agent</h4>
+<p>把题目改一个字:「分类时,如果邮件提到订单号,<b>要先查订单状态</b>才能判断是投诉还是普通咨询。」</p>
+<p>这就需要 agent 了 —— 因为<b>"要不要查、查什么"必须看第一步的结果才知道</b>。</p>
+</div>
+
+<div class="key"><span class="lbl">必记 · 判断习惯</span>
+先问<b>「不用工具能不能做完」</b>。能 → 一次 LLM 调用。不能 → 才考虑 agent。<br>
+<b>这个问题会杀掉一些"AI 项目"</b> —— 客户说"用 AI 自动分类邮件",正确回应不是"好的我做个 agent",是"这个一次调用就行,两天能上线"。
+</div>
+
+<div class="pg"></div>
+
+<!-- ===== A6 ===== -->
+<div class="q"><span class="tag">第 6 题 · 迁移题</span>
+<p>你给一个 agent 配了 <b>12 个工具</b>,发现它经常选错 —— 该用 A 工具时调了 B。</p>
+<p><b>你会先改哪里?为什么不是先改 instructions?</b></p>
+</div>
+
+<div class="mine"><span class="lbl">我的答案</span>「我也不会。」<span class="bad">✗</span></div>
+
+<div class="ans"><span class="lbl">标准答案</span>
+<p><b>先改 docstring 和函数名。因为工具选择是由 <code>tools</code> 那一栏驱动的,不是 system 那一栏。</b></p>
+<pre><code>{
+  "messages": [{"role":"system", "content":"..."}],   ← instructions 在这
+  "tools": [
+    {"function":{"name":"...", "description":"...", "parameters":{...}}},  ← 选工具看这
+    ... × 12
+  ]
+}</code></pre>
+<p>模型是拿着问题去扫那 12 条描述,找最匹配的。<b>选错 = 描述没把它们区分开。</b></p>
+
+<h4>为什么不是 instructions</h4>
+<p>实测证据:<b>instructions 一个字没提工具,模型照样选对了。</b>既然 instructions 不是识别机制,在里面写"请选对工具"自然也没用 —— <b>你是在对着错误的那一栏喊话。</b></p>
+<p>而且实际操作上不可行:把 12 条"什么时候用哪个"写进 instructions,是把本该写在 docstring 里的信息搬到更差的位置;工具加到 30 个时这段提示词会长到挤占上下文。</p>
+
+<h4>实际排查顺序</h4>
+<ol>
+<li><b>先看模型到底收到了什么</b> —— 把框架生成的 tools schema 打印出来。经常会发现换行被压扁了,或参数根本没有描述。(大多数人跳过这步)</li>
+<li><b>找最容易混的那两个,并排看</b> —— <code>"""Search for documents."""</code> 和 <code>"""Find files."""</code>,模型凭什么分得清?</li>
+<li><b>改 docstring,加上「什么时候用」和「什么时候不用」:</b>
+<pre><code>"""Search the indexed knowledge base by meaning (semantic search).
+Use for questions about policy or content, e.g. "退货期限是多久".
+Do NOT use to locate a file by name — use find_files for that."""</code></pre>
+关键是那句 <code>Do NOT use ... use X for that</code>,直接把边界写进描述里。</li>
+<li><b>还不行 → 工具太多了。</b>合并(<code>get_order(detail_level=)</code>)、分场景给工具子集、或分层(路由 agent → 只有 3-4 个工具的子 agent,即 Hierarchical Agent)。</li>
+</ol>
+</div>
+
+<div class="key"><span class="lbl">必记 · 调不动时先问改的是哪一栏</span>
+<pre style="background:#fffdf6;border-color:#e8d49a;margin:4px 0">选不对工具        →  改 docstring(模型"认不出"它)
+用对了但用法不对  →  改 docstring 的参数说明
+整体行为不对      →  改 instructions(身份、语气、格式、底线)</pre>
+</div>
+
+<div class="pg"></div>
+<h2>第二组 · 结营测验(6 题)</h2>
+
+<blockquote>这一组建立在一个亲手写的三工具 travel agent 上:<code>get_destinations</code> / <code>get_weather</code> / <code>get_trip_cost</code>,跑在本地 qwen3:8b 上。实测结果:</blockquote>
+<table>
+<tr><th>提问</th><th>实际调用了</th><th></th></tr>
+<tr><td>Q1 "warm beach destination"</td><td><code>get_destinations</code></td><td class="bad">天气工具没被调用</td></tr>
+<tr><td>Q2 "sunny destination"</td><td><code>get_destinations</code></td><td class="bad">天气工具没被调用</td></tr>
+<tr><td>Q3 "cheap destination"</td><td><code>get_destinations</code> + <code>get_trip_cost</code> ×3</td><td class="ok">用对了</td></tr>
+</table>
+
+<!-- ===== B1 ===== -->
+<div class="q"><span class="tag">第 1 题 · 机制</span>
+<p>用户问"现在几点",agent 有一个 <code>get_current_time</code> 工具。</p>
+<p><b>把从用户发问到用户看到答案的全过程写出来,标清楚每一步是谁干的。</b></p>
+</div>
+
+<div class="mine"><span class="lbl">我的答案 &nbsp;— 85 分</span>
+「用户发问,agent 拿到,组成一个 json 格式的请求去 LLM,LLM 决定调 tools,然后把这个结果吐出来,接着 agent 执行 tool 把结果再次返回给大模型,然后大模型决定,把结果吐给用户,或者也有可能再调一次工具。」<br>
+<span class="ok">✓ 三方齐了,循环也有了</span> &nbsp;|&nbsp; <span class="bad">✗ 漏了 tools schema 和「每轮重发全历史」</span>
+</div>
+
+<div class="ans"><span class="lbl">标准答案 · 两个漏掉的零件</span>
+<h4>① 第一个请求里还带着工具说明书</h4>
+<pre><code>{
+  "messages": [{"role": "user", "content": "现在几点?"}],
+  "tools": [                          ← 漏了这一段
+    {"name": "get_current_time",
+     "description": "Get the current time",
+     "parameters": {...}}
+  ]
+}</code></pre>
+<p><b>没有这段,LLM 根本不知道有工具存在。</b>它"决定调哪个"的全部依据就在这里。</p>
+
+<h4>② 第二次不是"把结果返回",是整段重发</h4>
+<pre><code>{
+  "messages": [
+    {"role": "user",      "content": "现在几点?"},     ← 原问题,重发
+    {"role": "assistant", "tool_calls": [...]},         ← LLM 上一轮说的,重发
+    {"role": "tool",      "content": "16:17:17"}        ← 这才是新增的
+  ],
+  "tools": [...]                                        ← 工具表也重发
+}</code></pre>
+<p><b>LLM 是无状态的 —— 它不记得上一轮。</b>每多循环一次,整个历史就重发一次。两个后果:</p>
+<table>
+<tr><th>后果</th><th>说明</th></tr>
+<tr><td><b>token 成本是累加的</b></td><td>5 轮循环 ≈ 发了 5 次完整上下文,不是 5 条消息</td></tr>
+<tr><td><b>会撑爆 context</b></td><td>qwen3:8b 的 ctx 是 32768,工具返回内容太大就炸</td></tr>
+</table>
+
+<h4>一个必须掰正的措辞</h4>
+<p><b>LLM 吐出来的不是结果,是意图。</b>它说的是"我想调用 <code>get_current_time</code>,参数为空",一个字符串而已。<b>它什么都没执行过。</b></p>
+
+<h4>循环什么时候停</h4>
+<p>框架看 LLM 的回复里<b>有没有 <code>tool_calls</code></b>:有 → 执行工具,结果塞回去,再发一轮;没有(纯文本)→ 停。<b>是 LLM 决定停,框架负责执行这个决定。</b></p>
+</div>
+
+<div class="pg"></div>
+
+<!-- ===== B2 ===== -->
+<div class="q"><span class="tag">第 2 题 · 诊断</span>
+<p>agent 有三个工具。用户问 "I'm looking for a warm beach destination",结果 <b><code>get_weather</code> 一次都没被调用</b>。</p>
+<p><b>列出所有可能的原因,按可能性排序。然后说:每一条你打算怎么验证?</b></p>
+</div>
+
+<div class="mine"><span class="lbl">我的答案 &nbsp;— 55 分</span>
+「LLM 不知道应该调这个工具,LLM 的判断都是基于概率的。只能进一步优化工具描述,以及调用时机。还有可能工具名称不对,另外用户描述的 prompt 也可以优化。」<br>
+<span class="ok">✓ 原因 3/4</span> &nbsp;|&nbsp; <span class="bad">✗ 验证方法 0/4,完全没答</span>
+</div>
+
+<div class="ans"><span class="lbl">标准答案</span>
+<h4>漏掉的最大嫌疑人:instructions 在拖后腿</h4>
+<pre><code>instructions=("You are a helpful travel agent. ... "
+              "Use the get_destinations tool to see available destinations.")
+#              ↑ 只点名了一个工具</code></pre>
+
+<h4>但数据说这句话不是全部原因 ★</h4>
+<p>同一个 agent、同一句 instructions、同一轮运行:Q1/Q2 只调 <code>get_destinations</code>,Q3 却调了 <code>get_trip_cost</code>。<b>如果 instructions 的引导是全部原因,Q3 也该只调那一个。</b>所以还有第四条原因:</p>
+<pre><code>"哪里暖和"  → 模型觉得【我知道】 → 不找工具
+"多少钱"    → 模型知道【我不知道】→ 找工具 ✓</code></pre>
+<p><b>工具是在和模型的训练知识竞争。模型认为自己答得出的事,给它再好的工具它也不调。</b></p>
+<p>这条只能从对照里读出来,不能靠猜 —— 这就是为什么必须有 <code>calls</code> 日志。</p>
+
+<h4>验证:一次只改一个变量</h4>
+<table>
+<tr><th>要验证哪条</th><th>怎么做</th><th>看什么</th></tr>
+<tr><td>① instructions 在引导</td><td><b>只删</b>那句 <code>Use the get_destinations tool</code>,docstring 一字不动</td><td><code>get_weather</code> 调了吗</td></tr>
+<tr><td>② docstring 太烂</td><td>instructions 不动,<b>只改</b> docstring</td><td>同上</td></tr>
+<tr><td>③ 工具名不对</td><td><code>get_weather</code> → <code>get_destination_climate</code>,其余不动</td><td>同上</td></tr>
+<tr><td>④ 模型觉得自己知道</td><td><b>换个问题</b>:<code>"What's the weather in Bali right now?"</code></td><td>见下</td></tr>
+</table>
+<p>第 ④ 条那个探针最漂亮:加上 <b>"right now"</b>,模型没法假装自己知道。</p>
+<pre><code>调了 get_weather → 工具描述没问题,前面是"先验知识竞争"
+还是不调        → 工具根本没被识别,问题在 ②③</code></pre>
+
+<h4>「优化用户 prompt」要打个问号</h4>
+<p><b>生产环境里你改不了用户怎么说话。</b>用户就是会说 "somewhere warm",不能要求他们学提示词工程。这条在调试时有用(帮你定位),但不能当解决方案。<b>能改的只有:instructions、docstring、工具名/参数、工具实现。</b></p>
+</div>
+
+<div class="key"><span class="lbl">必记</span>
+<b>一次改一个变量,跑完记下来。这就是 prompt 工程的全部手艺 —— 不是"写得更好",是做对照实验。</b>
+</div>
+
+<div class="pg"></div>
+
+<!-- ===== B3 ===== -->
+<div class="q"><span class="tag">第 3 题 · 分类</span>
+<p>判断 <b>①传感器还是执行器 ②<code>approval_mode</code> 填什么 ③理由</b>:</p>
+<pre><code>def search_flights(from_city, to_city, date) -&gt; list   # 查航班
+def book_flight(flight_id, passenger) -&gt; str           # 订票
+def save_itinerary_draft(content) -&gt; str               # 存草稿
+def cancel_booking(booking_id) -&gt; str                  # 退票</code></pre>
+</div>
+
+<div class="mine"><span class="lbl">我的答案 &nbsp;— 75 分</span>
+前两个对。<b><code>save_itinerary_draft</code> —— "这既不是传感器也不是执行器,因为仅仅是一个 draft"</b> <span class="bad">✗ 结论对,理由错</span>。<code>cancel_booking</code> —— 执行器,必须确认 <span class="ok">✓</span>(理由答成"跟第二条一样")
+</div>
+
+<div class="ans"><span class="lbl">标准答案</span>
+<table>
+<tr><th>工具</th><th>类型</th><th>approval_mode</th><th>理由</th></tr>
+<tr><td>search_flights</td><td>传感器</td><td>never_require<br>+ <code>max_invocations</code></td><td>只读。但按次收费的 API 要防连调</td></tr>
+<tr><td>book_flight</td><td>执行器</td><td>always_require</td><td>花钱、不可逆</td></tr>
+<tr><td>save_itinerary_draft</td><td><b>执行器</b></td><td>never_require</td><td><b>是执行器,但可逆</b></td></tr>
+<tr><td>cancel_booking</td><td>执行器</td><td><b>always_require(更必须)</b></td><td><b>彻底不可逆</b></td></tr>
+</table>
+
+<h4>save_itinerary_draft 是执行器</h4>
+<p><b>存草稿也是往外部世界写东西。</b>数据库里多了一行,或磁盘上多了一个文件。世界变了。判断标准不是"重不重要",是<b>有没有写</b>:读 → 传感器,写 → 执行器。</p>
+<p><b>它不需要确认的原因不是"它不是执行器",而是:它是执行器,但可逆。</b></p>
+
+<h4>cancel_booking 不只是"跟订票一样"</h4>
+<pre><code>book_flight    订了 → 可以 cancel     → 某种程度上可逆
+cancel_booking 退了 → 不能"取消取消"   → 彻底不可逆</code></pre>
+<p><b>「撤销类」操作听起来安全,其实往往比它撤销的那个操作更危险。</b>退票可能丢掉机票钱、丢掉座位,航班满了就再也订不回来。<b>凡是名字里带 cancel / delete / revoke / undo 的,先按不可逆处理。</b></p>
+
+<h4>search_flights 还缺个保险</h4>
+<p>实测里模型一轮连调了 <code>get_trip_cost</code> 三次。<b>模型会连着调同一个工具</b> —— 按次收费的第三方 API 就是在烧钱。</p>
+<pre><code>@tool(approval_mode="never_require", max_invocations=5)
+def search_flights(...): ...</code></pre>
+<p><b><code>approval_mode</code> 管的是危险,<code>max_invocations</code> 管的是昂贵。两个不同的闸。</b></p>
+</div>
+
+<div class="pg"></div>
+
+<!-- ===== B4 ===== -->
+<div class="q"><span class="tag">第 4 题 · 陷阱</span>
+<pre><code>rate = {"Bali": 120, "Tokyo": 280, "Sydney": 240, "Rio de Janeiro": 150}
+return f"{city}, {days} days: about NZD {rate.get(city, 200) * days}"</code></pre>
+<p><b>① 这段代码在什么情况下会让 agent 给出错误答案?举个具体例子。<br>
+② 为什么这种 bug 比工具直接抛异常更难发现?</b></p>
+</div>
+
+<div class="mine"><span class="lbl">我的答案</span>「我还不会。」<span class="bad">✗</span>(超纲题,属第 04 / 09 课内容)</div>
+
+<div class="ans"><span class="lbl">标准答案</span>
+<h4>① 具体的翻车例子</h4>
+<p>用户问「我想找个便宜的地方」。模型去查,查到的是:</p>
+<table>
+<tr><th>城市</th><th>工具返回(7天)</th><th>真相</th></tr>
+<tr><td>Berlin</td><td>NZD 1400</td><td class="bad">✗ 没数据,200 是占位符</td></tr>
+<tr><td>Barcelona</td><td>NZD 1400</td><td class="bad">✗ 没数据</td></tr>
+<tr><td>Cairo</td><td>NZD 1400</td><td class="bad">✗ 没数据</td></tr>
+<tr><td><b>Bali</b></td><td><b>NZD 840</b></td><td class="ok">✓ 真数据,<b>最便宜</b></td></tr>
+</table>
+<p><b>agent 实际推荐了 Berlin / Barcelona / Cairo,说"这三个费用相近,大约 1400",把真正最便宜的 Bali 漏掉了。</b></p>
+<pre><code>模型看到的: 这三个城市【一样便宜】
+实际情况:   这三个城市的共同点是【我们没有数据】</code></pre>
+<p><b>兜底值把"我不知道"伪装成了"我知道,是 200"。</b>模型没法分辨,于是基于假数据做了一次完整的、听起来很专业的推理,还给出了具体数字。</p>
+
+<h4>② 为什么比抛异常难发现 ★</h4>
+<p>异常会一路留下痕迹:框架日志里有,模型回复里有("I'm unable to retrieve..."),用户看得见。兜底值呢:</p>
+<table>
+<tr><th>哪一层</th><th>它看到的</th><th>它觉得</th></tr>
+<tr><td>工具</td><td><code>rate.get("Berlin", 200)</code></td><td>正常执行,返回了</td></tr>
+<tr><td>框架</td><td>工具返回字符串,无异常</td><td>✅ 一切正常</td></tr>
+<tr><td>LLM</td><td>"Berlin, 7 days: about NZD 1400"</td><td>这是查出来的真数据</td></tr>
+<tr><td>日志 / 监控</td><td>调用成功,延迟 2ms</td><td>✅ <b>全绿</b></td></tr>
+<tr><td>用户</td><td>一个自信的、带数字的推荐</td><td>这 agent 挺专业</td></tr>
+</table>
+<pre><code>异常 = 吵闹的失败,你立刻知道
+兜底 = 安静的失败,你三个月后被客户投诉才知道</code></pre>
+<p>这类 bug 叫 <b>静默降级(silent fallback)</b>,是生产 AI 系统里最常见、最难查的一类。</p>
+
+<h4>会反复遇到的同款</h4>
+<pre><code>return cache.get(key, [])              # 缓存没命中 → 空列表 → 模型说"没有找到相关记录"
+except TimeoutError: return old_data   # 超时 → 返回三天前的数据,不标记
+user = db.find(uid) or GUEST_USER      # 查不到用户 → 降级成访客权限
+confidence = score if score else 0.5   # 没算出来 → 当成"不确定"</code></pre>
+<p>对普通程序这只是个 bug;<b>对 agent 这是灾难 —— LLM 会基于这个假值继续推理,把一个数据错误放大成一整段自信的错误结论。</b></p>
+
+<h4>怎么改</h4>
+<pre><code># 最低限度 —— 让模型知道你不知道
+if city not in rate:
+    return f"No cost data available for {city}. Do not estimate."
+
+# 更彻底 —— 不让模型传任意城市
+from typing import Literal
+City = Literal["Bali", "Tokyo", "Sydney", "Rio de Janeiro"]
+def get_trip_cost(city: City, days: int) -&gt; str: ...</code></pre>
+<p>加 <code>Do not estimate</code> 是因为模型拿到"没数据"之后很可能自己编一个,得堵死这条路。参数类型会进 schema,<b>从一开始就只能在这四个里选,比事后检查强</b>。</p>
+
+<h4>同一个病的第二个症状</h4>
+<p>用户从没说过要去几天,模型自己调用了 <code>get_trip_cost(city, days=7)</code>。<b>用户没给的参数,模型会替你编一个,工具照单全收。</b>这次编 7,下次可能编 3,<b>答案不可复现</b>。</p>
+</div>
+
+<div class="key"><span class="lbl">必记</span>
+<b>工具查不到数据时,必须说"查不到",绝不能返回一个看起来像数据的东西。</b>
+</div>
+
+<div class="pg"></div>
+
+<!-- ===== B5 ===== -->
+<div class="q"><span class="tag">第 5 题 · 该写在哪</span>
+<p>travel agent 要加两条规则:</p>
+<p>(a) 用户问天气时必须查工具,不许凭记忆回答<br>
+(b) <code>get_trip_cost</code> 的 <code>days</code> 参数,如果用户没说天数,默认按 7 天算</p>
+<p><b>这两条分别该写在 <code>instructions</code> 里还是 docstring 里?为什么?</b></p>
+</div>
+
+<div class="mine"><span class="lbl">我的答案 &nbsp;— 60 分</span>
+「写到 instructions 里,这是告诉 LLM 的总体规则,而不是使用某一个工具的规则。」<br>
+<span class="ok">✓ 判别标准说对了</span> &nbsp;|&nbsp; <span class="bad">✗ 没拿这个标准去分这两条,一刀切了</span>
+</div>
+
+<div class="ans"><span class="lbl">标准答案</span>
+<h4>(a) → instructions ✓</h4>
+<p>跨所有工具的<b>行为底线</b>。它约束的不是某个函数,是模型对待自己知识的态度。</p>
+<pre><code>instructions=(
+    "You are a helpful travel agent. Help users find their perfect vacation destination.\n"
+    "Always use your tools for facts like weather and cost. "
+    "Never answer from your own knowledge, even if you think you know."
+)</code></pre>
+
+<h4>(b) → docstring(答错了)</h4>
+<p><code>days</code> 是 <b><code>get_trip_cost</code> 独有的参数</b>。<code>get_weather</code> 没有 <code>days</code>,<code>get_destinations</code> 也没有。<b>这就是"使用某一个工具的规则"。</b></p>
+<pre><code>def get_trip_cost(city: str, days: int) -&gt; str:
+    """Get the estimated trip cost for a destination.
+
+    Args:
+        city: The destination city.
+        days: Number of days for the trip. If the user did not specify
+              a duration, use 7 as the default.
+    """</code></pre>
+
+<h4>放错位置的三个后果</h4>
+<table>
+<tr><th>#</th><th>后果</th></tr>
+<tr><td>①</td><td><b>规则不跟着工具走。</b>删了 <code>get_trip_cost</code>,instructions 里那句还孤零零留着,三个月后没人知道在说什么。写在 docstring 里,删函数就连规则一起删了。</td></tr>
+<tr><td>②</td><td><b>会膨胀。</b>3 个工具 × 每个 2 条参数规则 = 6 条细节;20 个工具 → 40 条。instructions 变成参数说明的垃圾场,身份和总策略被淹没。<b>docstring 是常数开销。</b></td></tr>
+<tr><td>③</td><td><b>模型在正确的位置看到它。</b>模型决定"<code>days</code> 填几"的那一刻正对着这个函数的 schema,规则就在眼前。</td></tr>
+</table>
+</div>
+
+<div class="key"><span class="lbl">必记 · 口诀</span>
+<pre style="background:#fffdf6;border-color:#e8d49a;margin:4px 0">instructions → 这个 agent 是谁、总的怎么做事        (常数大小)
+docstring    → 这个工具是什么、什么时候用、参数怎么填  (跟着工具走)</pre>
+<b>判断方法:问「删掉这个工具,这条规则还有意义吗?」</b>有 → instructions。没有 → docstring。
+</div>
+
+<blockquote><b>评注:</b>题目给的 (b) 这条规则本身就不好。第 4 题刚讲过模型自己编 <code>days=7</code> 导致答案不可复现,现在写"默认用 7"等于<b>把编造合法化了</b>。生产里更稳的是 <code>ask them for it instead of assuming one</code> —— <b>让 agent 反问,比让它猜强</b>(第 09 课内容)。</blockquote>
+
+<div class="pg"></div>
+
+<!-- ===== B6 ===== -->
+<div class="q"><span class="tag">第 6 题 · 边界</span>
+<p>哪些该做成 agent,哪些<b>不该</b>?</p>
+<p>① 每天凌晨 2 点把昨天的订单导出成 CSV 发邮件<br>
+② 客服收到邮件,判断是退款/投诉/咨询,转给对应部门<br>
+③ 把一段中文翻译成英文<br>
+④ 根据用户的模糊描述("想找个暖和又不贵的地方"),查天气+查价格+给推荐</p>
+</div>
+
+<div class="mine"><span class="lbl">我的答案 &nbsp;— 95 分</span>
+④ 该做成 agent,不确定性最大 <span class="ok">✓</span>&nbsp;·&nbsp;
+③ 直接调 LLM API 即可 <span class="ok">✓</span>&nbsp;·&nbsp;
+① LLM 之前就已经实现了,直接跑批 <span class="ok">✓</span>&nbsp;·&nbsp;
+② <b>做成 LLM workflow 即可,程序自己判断,无需再交由 LLM 裁决</b> <span class="ok">✓ 高阶答案</span>
+</div>
+
+<div class="ans"><span class="lbl">标准答案</span>
+<h4>② 的区分有名字:Workflow vs Agent</h4>
+<table>
+<tr><th></th><th>谁决定下一步</th><th>LLM 干什么</th></tr>
+<tr><td><b>Workflow</b></td><td><b>代码</b></td><td>只负责某一步(这里是分类)</td></tr>
+<tr><td><b>Agent</b></td><td><b>LLM</b></td><td>决定调什么、调几次、什么顺序</td></tr>
+</table>
+<pre><code># Workflow —— 路径是写死的
+category = llm_classify(email)     # LLM 只做这一件事
+route_to(DEPARTMENTS[category])    # 之后全是代码</code></pre>
+<p><b>LLM 在里面,但它不开车。</b>好处是实打实的:<b>可测试</b>(给 100 封邮件测准确率)、<b>可预测</b>(永远一次调用)、<b>便宜</b>、<b>出错点明确</b>。</p>
+<blockquote><b>什么时候滑向 agent?</b>如果邮件混了多个诉求、或得先查订单状态才知道转哪、或需要追问客户 —— 那就需要"看了中间结果再决定下一步",这时才轮到 agent。</blockquote>
+
+<h4>④ 把"不确定性最大"说精确</h4>
+<p><b>调用哪些工具、调几次、按什么顺序,事先不知道 —— 只有看了上一步的结果才知道下一步。</b></p>
+<p>实测就是证据:Q1 用了 1 个工具,Q3 用了 4 次调用。<b>同一个 agent,路径完全不同。这个"路径不可预先写死"就是 agent 存在的唯一理由。</b></p>
+
+<h4>四件事排成一条线</h4>
+<pre><code>纯代码        LLM call        Workflow          Agent
+  ①              ③              ②                ④
+固定步骤     单次判断     代码定路径+LLM定内容   LLM 定路径</code></pre>
+<p><b>从左往右:能力越强,可预测性越差、越贵、越难测。</b></p>
+</div>
+
+<div class="key"><span class="lbl">必记 · 一句话判据</span>
+默认往左选,<b>只有当"路径没法写死"时才往右挪一格</b>。拿不准就问:<b>「我能不能把步骤画成流程图?」能 → 别用 agent。</b>
+</div>
+
+<div class="pg"></div>
+<h2>附录 · 核心结论速查</h2>
+
+<h3>机制</h3>
+<ul>
+<li><b>Agent = LLM + 工具 + 循环。</b>裸 LLM 在结构上就够不到外部世界,它只会吐文本。</li>
+<li><b>是三方,不是两方:</b>LLM(判断,只吐意图)↔ 框架(解析、执行、捕获异常、决定是否再循环)↔ 工具函数(被动,被调用)。</li>
+<li><b>LLM 是无状态的。</b>每轮把完整历史 + 完整 tools 表重发一次 → token 成本累加,会撑爆 context。</li>
+<li><b>是 LLM 决定停,框架负责执行这个决定</b>(看回复里有没有 <code>tool_calls</code>)。</li>
+</ul>
+
+<h3>工具选择</h3>
+<ul>
+<li><b>工具选择由 <code>tools</code> 那一栏驱动(name + docstring + params),不是 instructions。</b>已实测验证。</li>
+<li><b>工具在和模型的训练知识竞争。</b>模型认为自己答得出的事,给它再好的工具也不调。</li>
+<li><b>路由 vs 策略:</b>"用哪个工具"属于 docstring(常数开销);"工具总体怎么用"属于 instructions。判断法:删掉这个工具,这条规则还有意义吗?</li>
+<li><code>approval_mode</code> 管<b>危险</b>,<code>max_invocations</code> 管<b>昂贵</b>。</li>
+<li><code>approval_mode</code> 的<b>默认值(None)= never_require,即不安全的那个</b>。显式写出来是文档,不改变行为。</li>
+<li><code>name=</code> on <code>as_agent()</code> <b>不会传给模型</b>(已实测)。它只用于日志 / tracing / 多 agent。</li>
+</ul>
+
+<h3>分类与风险</h3>
+<ul>
+<li><b>两条正交的轴:</b>定义轴(读→传感器 / 写→执行器)和风险轴(可逆性 → <code>approval_mode</code>)。<b>可逆性不能告诉你它是什么,只能告诉你它有多危险。</b></li>
+<li><b>「可逆的执行器」是最常见的一类生产工具</b>(存草稿、建工单、写日志、打标签),通常不需要审批。</li>
+<li><b>cancel / delete / revoke / undo 一律先按不可逆处理。</b></li>
+<li><b>最强的防线是不把它放进 <code>tools</code> 列表。</b>不是所有能写成函数的东西都该给 agent。</li>
+<li>看实质不看形式:<code>get_download_link</code> 名字像读,实质是创建一个绕过权限系统的持久凭证。</li>
+</ul>
+
+<h3>失败与可观测</h3>
+<ul>
+<li><b>框架会吞掉工具异常</b>,转成错误结果喂给模型,模型再自己决定怎么回答 —— <b>诚实是模型的选择,不是系统的保证</b>,你的进程永远看不到那次失败。</li>
+<li><b>只读系统没有反馈回路。</b>故障和"查不到"长得一样,用户不投诉是因为他们不知道答案是错的。</li>
+<li><b>静默降级(silent fallback)比抛异常危险得多</b> —— 异常吵闹,兜底安静。<b>查不到就说查不到,绝不返回看起来像数据的东西。</b></li>
+<li><b>canary query / 合成监控:</b>定时问一个已知答案的问题并校验。它检查的不是"服务活着吗",是<b>"这个系统还在说真话吗"</b>。</li>
+</ul>
+
+<h3>方法论</h3>
+<ul>
+<li><b>调 agent 的手艺不是"写得更好",是做对照实验 —— 一次只改一个变量。</b></li>
+<li><b>必须有工具调用日志</b>,否则上面那些你一条都看不见。</li>
+<li>生产里<b>改不了用户怎么说话</b>。能改的只有:instructions、docstring、工具名/参数、工具实现。</li>
+<li>选型顺序:<b>纯代码 → 单次 LLM 调用 → Workflow → Agent</b>,默认往左,路径写不死才往右挪。</li>
+<li>调不动时先问:<b>我改的是哪一栏?</b>选不对工具 → docstring;整体行为不对 → instructions。</li>
+</ul>
+
+<hr>
+<p style="color:#888;font-size:8.6pt;text-align:center;margin-top:16px">
+Microsoft <i>AI Agents for Beginners</i> · Lesson 01 · 本地复现环境:agent-framework-core 1.26.0 + Ollama qwen3:8b
+</p>
+
+</body></html>

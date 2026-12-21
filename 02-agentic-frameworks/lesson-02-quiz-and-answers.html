@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>AI Agents for Beginners · 第 02 课 测验与答案</title>
+<style>
+@page { size: A4; margin: 16mm 14mm 16mm 14mm; }
+* { box-sizing: border-box; }
+body { font-family: "PingFang SC","Hiragino Sans GB","Heiti SC",sans-serif;
+       font-size: 10.5pt; line-height: 1.75; color: #1a1a1a; margin: 0; }
+code, pre { font-family: "SF Mono","Menlo","Consolas",monospace; }
+code { background: #f2f3f5; padding: 1px 4px; border-radius: 3px; font-size: 9pt; }
+pre { background: #f7f8fa; border: 1px solid #e3e5e8; border-left: 3px solid #999;
+      border-radius: 4px; padding: 8px 11px; font-size: 8.6pt; line-height: 1.6;
+      overflow-x: auto; white-space: pre-wrap; margin: 9px 0; }
+pre code { background: none; padding: 0; font-size: inherit; }
+h1 { font-size: 21pt; margin: 0 0 4px; letter-spacing: -0.3px; }
+h2 { font-size: 13.5pt; margin: 26px 0 10px; padding-bottom: 5px;
+     border-bottom: 2px solid #1a1a1a; page-break-after: avoid; }
+h3 { font-size: 11.5pt; margin: 16px 0 7px; page-break-after: avoid; }
+h4 { font-size: 10.5pt; margin: 12px 0 5px; color: #333; page-break-after: avoid; }
+p { margin: 7px 0; }
+ul, ol { margin: 7px 0; padding-left: 21px; }
+li { margin: 3px 0; }
+table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 9.3pt;
+        page-break-inside: avoid; }
+th, td { border: 1px solid #d8dade; padding: 5px 8px; text-align: left; vertical-align: top; }
+th { background: #f2f3f5; font-weight: 600; }
+blockquote { margin: 9px 0; padding: 7px 12px; background: #fcfaf4;
+             border-left: 3px solid #d4b483; color: #3d3528; font-size: 9.8pt; }
+hr { border: none; border-top: 1px solid #e3e5e8; margin: 20px 0; }
+
+.cover { padding: 48px 0 20px; border-bottom: 3px solid #1a1a1a; margin-bottom: 8px; }
+.sub { color: #666; font-size: 11pt; margin-top: 6px; }
+.meta { color: #888; font-size: 9pt; margin-top: 18px; line-height: 1.9; }
+
+.q { background: #eef3f8; border: 1px solid #c9d8e6; border-radius: 5px;
+     padding: 10px 14px; margin: 16px 0 12px; page-break-inside: avoid; }
+.q .tag { display: inline-block; background: #2c5f8d; color: #fff; font-size: 8.3pt;
+          font-weight: 600; padding: 2px 8px; border-radius: 3px; margin-bottom: 6px;
+          letter-spacing: 0.4px; }
+.q .score { float: right; font-size: 9pt; font-weight: 700; color: #2c5f8d; }
+.q p:last-child { margin-bottom: 0; }
+.q pre { background: #fff; border-color: #c9d8e6; border-left-color: #2c5f8d; }
+
+.mine { border-left: 3px solid #c0c4c9; padding: 2px 0 2px 12px; margin: 12px 0;
+        color: #4a4f55; font-size: 9.8pt; }
+.mine .lbl { font-weight: 600; color: #6b7076; font-size: 8.6pt;
+             letter-spacing: 0.5px; display: block; margin-bottom: 2px; }
+
+.ans { border-left: 3px solid #2e7d4f; padding: 2px 0 2px 12px; margin: 12px 0; }
+.ans .lbl { font-weight: 600; color: #2e7d4f; font-size: 8.6pt;
+            letter-spacing: 0.5px; display: block; margin-bottom: 3px; }
+
+.key { background: #fff8e6; border: 1px solid #e8d49a; border-radius: 4px;
+       padding: 9px 13px; margin: 12px 0; page-break-inside: avoid; }
+.key .lbl { font-weight: 700; font-size: 8.8pt; color: #8a6d1f;
+            letter-spacing: 0.5px; display: block; margin-bottom: 3px; }
+
+.ok   { color: #2e7d4f; font-weight: 600; }
+.bad  { color: #c0392b; font-weight: 600; }
+.warn { color: #b8860b; font-weight: 600; }
+.pg { page-break-before: always; }
+.sc-full { background:#e8f5ec; } .sc-mid { background:#fff6e0; } .sc-low { background:#fdeceb; }
+</style></head><body>
+
+<div class="cover">
+<h1>AI Agents for Beginners</h1>
+<div class="sub">第 02 课 · Explore Agentic Frameworks — 测验与答案全集</div>
+<div class="meta">
+10 道正题 + 2 道加分题 &nbsp;·&nbsp; 含本人作答、批改与标准答案<br>
+得分:<b>61 / 100</b>(加分 5 / 20)<br>
+环境:Microsoft Agent Framework 1.26.0 + Ollama / qwen3:8b(本地模型)<br>
+生成日期:2026-12-21
+</div>
+</div>
+
+<blockquote>
+<b>怎么用这份材料:</b>先把蓝框里的题重做一遍,写下答案,再翻绿色区域对照。
+<b>「我的答案」是第一次作答的原样,其中有错 —— 别照着背。</b>
+黄色方框是必须记住的结论。所有「实测」数据都来自本机真实运行,不是推测。
+</blockquote>
+
+<h2>成绩单</h2>
+
+<table>
+<tr><th style="width:6%">题</th><th style="width:40%">考点</th><th style="width:12%">得分</th><th>评语</th></tr>
+<tr class="sc-mid"><td>1</td><td>框架替你干了什么</td><td>8 / 10</td><td>循环讲对了,漏了「第 0 步:生成 schema」</td></tr>
+<tr class="sc-mid"><td>2</td><td>工具选择靠 schema 还是 instructions</td><td>8 / 10</td><td>机制对,推理很好;例子太笼统</td></tr>
+<tr class="sc-full"><td>3</td><td>middleware 洋葱模型</td><td><b>12 / 12</b></td><td>满分</td></tr>
+<tr class="sc-low"><td>4</td><td>漏掉 <code>await</code> 的后果</td><td><b>2 / 8</b></td><td>用 Java 线程模型推理,结论全错</td></tr>
+<tr class="sc-mid"><td>5</td><td>session 的生命周期</td><td>9 / 12</td><td>(a) 满分;(b) 只答了一半</td></tr>
+<tr class="sc-low"><td>6</td><td>session 的两个坑</td><td><b>0 / 8</b></td><td>答成了「用法错误」,不是设计局限</td></tr>
+<tr class="sc-mid"><td>7</td><td><code>Annotated</code> 第二格</td><td>9 / 10</td><td>三问全对,少一句「为什么 0 被丢掉」</td></tr>
+<tr class="sc-low"><td>8</td><td>三种编排 · 选型</td><td><b>6 / 12</b></td><td>「谁决定顺序」全对;「什么时候用」一个没答</td></tr>
+<tr class="sc-low"><td>9</td><td>agent-as-tool 为什么编数据</td><td><b>0 / 10</b></td><td>答成了另一个场景(ex04 的 Paris)</td></tr>
+<tr class="sc-mid"><td>10</td><td>静默降级 · return vs raise</td><td>7 / 8</td><td>排序满分;理由主语说反</td></tr>
+<tr><td colspan="2"><b>正题合计</b></td><td colspan="2"><b>61 / 100</b></td></tr>
+<tr class="sc-low"><td>加 a</td><td>harness vs agent framework</td><td>2 / 10</td><td>答成了「大 vs 小」,方向错</td></tr>
+<tr class="sc-low"><td>加 b</td><td>自动化场景下 agent 反问怎么办</td><td>3 / 10</td><td>方向对,但与题目前提冲突</td></tr>
+</table>
+
+<div class="key"><span class="lbl">这份答卷的模式</span>
+<p><b>「这东西怎么运转」答得好,「什么时候该用它、它会怎么坏」答得差。</b></p>
+<p>强:洋葱模型 12/12、<code>Annotated</code> 9/10、静默降级 7/8、框架循环 8/10<br>
+弱:第 9 题 0/10、第 6 题 0/8、第 4 题 2/8、第 8 题 6/12、加分 a 2/10</p>
+<p><b>五个失分点里有三个是「选型 / 失败模式」。这正是 contractor 面试最常问的那一类。</b></p>
+</div>
+
+<div class="pg"></div>
+<h2>第 1 题 · 框架替你干了什么</h2>
+
+<div class="q"><span class="tag">第 1 题 · 机制</span><span class="score">8 / 10</span>
+<p><code>await agent.run("帮我查一下 Q3 销售额")</code> 这<b>一行</b>背后,框架替你做了哪些事?至少说出四件。</p>
+</div>
+
+<div class="mine"><span class="lbl">我的答案</span>
+「首先,框架调大模型。第二,由大模型来决定框架要调哪个 tools。第三,框架调 tools。第四,框架把 tools 的执行结果调给大模型判断。最后,当大模型决定结束的时候,框架会把结果吐给我。」<span class="ok">✓ 循环正确</span>
+</div>
+
+<div class="ans"><span class="lbl">标准答案</span>
+<p><b>循环部分你全对,而且把「决定权在模型、执行权在框架」分清楚了。扣分在循环开始<u>之前</u>的那一步。</b></p>
+
+<h4>第 0 步:把 Python 函数翻译成 JSON Schema</h4>
+<pre><code>def get_sales(quarter: Annotated[str, "Quarter, e.g. 'Q3 2023'"]) -&gt; str:
+    """Fetch raw sales figures for a quarter."""</code></pre>
+<p>框架读 <b>函数签名 + docstring + Annotated 元数据</b>,生成:</p>
+<pre><code>{"name": "get_sales",
+ "description": "Fetch raw sales figures for a quarter.",
+ "parameters": {"properties": {"quarter": {
+     "type": "string", "description": "Quarter, e.g. 'Q3 2023'"}}}}</code></pre>
+<p><b>这一步是整节课的核心</b> —— 第 2 题的答案就在这里:模型凭什么选工具?凭这段 JSON,不是 <code>instructions</code>。</p>
+
+<h4>还该加的三条</h4>
+<ol>
+<li><b>每一轮重发全部历史。</b>LLM 是无状态的。「结果回传给模型」准确说是:把工具结果<b>追加</b>成一条新消息,然后<b>连同之前所有消息 + 完整 tools 数组</b>一起重新发一次。</li>
+<li><b>多个 <code>tool_use</code> 会并行执行。</b>模型一轮里可以要求调三个工具,框架<b>并发</b>跑,省两轮往返。(第 9 题的伏笔。)</li>
+<li><b>异常被吞 + 有上限。</b>工具抛异常,框架吞掉,只给模型一句 <code>Function 'xxx' raised an exception</code>;<b>连续 3 次</b>直接返回 <code>Function invocation limit reached</code>。</li>
+</ol>
+
+<h4>满分答案</h4>
+<p><b>第 0 步</b> 把 tools 翻译成 JSON Schema →
+<b>循环</b>:发请求(全部历史 + 全部工具)→ 模型返回 <code>tool_use</code> → 框架解析、<b>并行</b>执行、吞异常 → 结果追加进历史 → 回到循环开头 →
+<b>出口</b>:模型不再要求调工具(或撞上错误上限)。</p>
+</div>
+
+<h2>第 2 题 · 模型靠什么选工具</h2>
+
+<div class="q"><span class="tag">第 2 题 · 机制</span><span class="score">8 / 10</span>
+<p>模型决定调用哪个工具,主要依据是 <code>instructions</code>,还是 <code>tools</code> 里的 schema?并举一个你自己踩过的例子。</p>
+</div>
+
+<div class="mine"><span class="lbl">我的答案</span>
+「主要靠工具描述,就是 tools 里面的 schema。instructions 不会告诉模型在哪个情况下调哪个工具,调哪个工具全凭模型自己的判断,这就是 LLM 的意义 —— 如果 instructions 来告诉模型该调哪个工具,那我们为什么还要用 LLM,直接在程序里写死就可以了。正是因为我们要调哪个工具无法在程序里写死,所以才要 LLM 自行判断。」<span class="ok">✓</span><br>
+例子:「就是那个 who_decides.py」<span class="warn">△ 太笼统</span>
+</div>
+
+<div class="ans"><span class="lbl">标准答案</span>
+<p><b>这段推理值得单独拎出来</b> —— 它是从「这件事为什么存在」反推出来的,比记住结论强,而且直接推出了第 8 题的答案:</p>
+<pre><code>流程能写死  →  根本不需要 agent,写个 workflow 就行
+流程写不死  →  才需要 LLM 在运行时决定  →  这才叫 agent</code></pre>
+
+<h4><span class="bad">要修正:</span><code>instructions</code> 不是完全无效</h4>
+<p>「instructions 不会告诉模型在哪个情况下调哪个工具」这句太绝对,<b>我们自己的实测推翻了它</b>:</p>
+<pre><code># ex03 变体 B 原版:顺序写在 instructions 里
+instructions=("First call retrieval_agent to get data, then pass that data "
+              "INSIDE the task string to analysis_agent.")
+→ 跑出来顺序正确 ✅
+
+# 改版:这句话删掉,约束挪进 as_tool(description=...)
+→ 模型【并行】发了两个调用,analysis 拿不到数据,编了 Q1/Q2 的数字 ❌</code></pre>
+<p><b>删掉那句话行为就变了 —— 说明它本来是起作用的。</b></p>
+
+<h4>手上最有力的三个例子</h4>
+<p><b>① 最干净的证据:官方 notebook 里那个从不被调用的工具</b></p>
+<pre><code>def check_destination_availability(destination: str) -&gt; str:   # 一次只能查一个</code></pre>
+<p>问题是 <code>"Which destinations do you have available?"</code>(要一个<b>列表</b>)→ <b>一次工具都没调</b>,尽管 instructions 里明确要求用工具。<b>模型看了参数形状,发现这个工具答不了这个问题,连试都没试。</b></p>
+<p><b>② instructions 管不住的证据:</b>ex04 的 <code>instructions</code> 写了 <code>"Always use your tools for weather — never answer from your own knowledge"</code>,模型照样凭自己的知识说 "Bali - Tropical beaches",没调 <code>get_destination_weather</code>。</p>
+<p><b>③ 改 description 就改变行为:</b>把 docstring 从 <code>"Get cost per day"</code> 改成 <code>"Get the TOTAL cost"</code>,模型对返回值的理解立刻变了。</p>
+</div>
+
+<div class="key"><span class="lbl">必背</span>
+<p><b><code>instructions</code> 是「劝」,<code>tools</code> schema 是「说明书」。</b></p>
+<p>两个都影响模型的选择,但 schema 是模型在「挑工具」那一刻必看的东西;instructions 隔了一层,<b>能影响,不可靠</b>。</p>
+<p><b>推论:</b>工具的约束(什么时候用、数据从哪来、不许编)都写进 description 和参数描述,不写进 instructions。</p>
+</div>
+
+<h2>第 3 题 · middleware 洋葱模型 <span class="ok">(满分)</span></h2>
+
+<div class="q"><span class="tag">第 3 题 · 读代码</span><span class="score">12 / 12</span>
+<p><code>middleware=[A, B]</code>,模型调了一次 <code>get_sales</code>。(a) 输出顺序?(b) 对 <code>B</code> 来说 <code>call_next()</code> 调的是谁?</p>
+</div>
+
+<div class="mine"><span class="lbl">我的答案</span>
+「A 在 B 前,所以执行顺序是 A 进 / B 进 / 调用工具 / B 出 / A 出。对 B 来说 call_next() 指的是调用工具。」<span class="ok">✓ 全对</span>
+</div>
+
+<div class="ans"><span class="lbl">标准答案 + 延伸</span>
+<pre><code>A 进
+  B 进
+    ★ get_sales 执行
+  B 出
+A 出</code></pre>
+<p><b>你抓住了关键:对最里层的 middleware 来说,<code>call_next()</code> 就是工具本身。</b></p>
+<p><b>延伸 ——</b> 如果 <code>B</code> 里<b>不调</b> <code>call_next()</code>:工具根本不执行,但 <code>A 出</code> 照样打印,A 完全不知道下游被拦了。<b>这就是 middleware 真正的能力:它能「否决」。</b></p>
+<table>
+<tr><th>用途</th><th>怎么做</th></tr>
+<tr><td>人工审批</td><td>问一句,不同意就不调 <code>call_next()</code></td></tr>
+<tr><td>缓存</td><td>命中就直接设 <code>ctx.result</code>,不调下游</td></tr>
+<tr><td>限流 / 熔断</td><td>超限直接返回「稍后再试」</td></tr>
+<tr><td>改参数 / 改结果</td><td><code>call_next()</code> <b>之前</b>改 <code>ctx.arguments</code>;<b>之后</b>改 <code>ctx.result</code></td></tr>
+</table>
+<p>对照 Java:这就是 <b>Servlet Filter / Spring Interceptor 的 <code>chain.doFilter()</code></b> —— 调了就往下走,不调就在这里截断。</p>
+</div>
+
+<div class="pg"></div>
+<h2 style="color:#c0392b">第 4 题 · 漏掉 <code>await</code> 的后果 <span class="bad">(重点补课)</span></h2>
+
+<div class="q"><span class="tag">第 4 题 · 陷阱</span><span class="score">2 / 8</span>
+<p>把 <code>await call_next()</code> 写成 <code>call_next()</code>,会发生什么?报错吗?工具还会执行吗?终端上能看到什么?</p>
+</div>
+
+<div class="mine"><span class="lbl">我的答案</span>
+「不报错。<b>await 只是一个等待的动作</b>,等到 call_next 之后才『B 出』。<b>工具会执行</b>,只是在执行工具完成前 B 出了。终端上 A 进 / B 进 / B 出 / A 出 的顺序不变。」<span class="bad">✗</span>
+</div>
+
+<div class="ans"><span class="lbl">标准答案 —— 实测</span>
+<pre><code>=== 有 await ===          === 没有 await ===
+  B 进                      B 进
+    ★ 工具执行了             B 出          ← ⭐ 工具这一行没了
+  B 出
+
+RuntimeWarning: coroutine '工具' was never awaited
+[exit=0]</code></pre>
+<table>
+<tr><th>你的答案</th><th>实际</th></tr>
+<tr><td>不报错</td><td><span class="warn">△</span> 不抛异常,但有 <code>RuntimeWarning</code>,<b>默认就会打在终端上</b></td></tr>
+<tr><td>工具会执行</td><td><span class="bad">✗ 工具完全不执行</span></td></tr>
+<tr><td>顺序不变</td><td><span class="bad">✗</span> 少了工具那一行,多了一条 warning</td></tr>
+</table>
+
+<h4>你的推理哪里出了岔:用的是 Java 线程模型</h4>
+<pre><code>// 你心里的模型
+t.start();   // 开始跑(后台线程)
+t.join();    // 等它结束
+// 于是把 call_next() 当成 start(),await call_next() 当成 start()+join()</code></pre>
+<p><b>Python 的 asyncio 不是这样。</b></p>
+<pre><code>x = 工具()
+print(type(x))     # -&gt; coroutine</code></pre>
+<p><b>调用一个 <code>async def</code> 函数,函数体一行都不会执行。</b>它只是造了一个 coroutine 对象,然后你把它扔了。</p>
+<table>
+<tr><th>Python</th><th>干了什么</th><th>Java 类比</th></tr>
+<tr><td><code>f()</code></td><td><b>只造对象,不执行</b></td><td><code>new Thread(task)</code> —— 没 start</td></tr>
+<tr><td><code>await f()</code></td><td>执行,等结果</td><td><code>start()</code> + <code>join()</code></td></tr>
+<tr><td><code>asyncio.create_task(f())</code></td><td><b>后台跑</b></td><td><code>start()</code></td></tr>
+</table>
+<p><b>你以为的「后台跑」是第三行,但 <code>call_next()</code> 是第一行。</b></p>
+
+<h4>为什么必须这样</h4>
+<p>因为 <b>asyncio 是单线程协作式并发</b> —— 实测 <code>await</code> 前后 <code>threading.current_thread()</code> 是同一个线程。<b>没有「后台」可以扔。</b>一段协程要跑,必须有人把它交给事件循环:<code>await</code>(交给它,我在这儿等)或 <code>create_task()</code>(交给它,我不等)。两个都不做,就没人跑它。</p>
+
+<h4>这个坑的危险之处</h4>
+<pre><code>middleware 照常打印进出  →  看着一切正常
+工具从没执行            →  ctx.result 是空的
+模型收到空结果          →  开始瞎编</code></pre>
+<p><b>又是一次静默失败</b>,而且 <code>RuntimeWarning</code> 混在一堆日志里非常容易漏掉。</p>
+</div>
+
+<div class="key"><span class="lbl">必背</span>
+<p><b><code>async def</code> 的函数,不 <code>await</code> 就等于没调用。</b></p>
+<p><code>f()</code> 不是「开始执行」,是「造了个待执行的东西」。</p>
+</div>
+
+<h2>第 5 题 · session 的生命周期</h2>
+
+<div class="q"><span class="tag">第 5 题 · 读代码</span><span class="score">9 / 12</span>
+<pre><code>async def ask(client, prompt):
+    agent   = client.as_agent(...)
+    session = agent.create_session()
+    return await agent.run(prompt, session=session)
+
+await ask(client, "推荐一个海滩城市")
+await ask(client, "那里天气怎么样?")</code></pre>
+<p>(a) 第二句会得到什么?为什么?(b) <code>agent</code> 和 <code>session</code> 哪个<b>不能</b>建在 <code>ask()</code> 里?哪个只是<b>不该</b>?理由的差别是什么?</p>
+</div>
+
+<div class="mine"><span class="lbl">我的答案</span>
+<b>(a)</b> 「LLM 会懵,因为『那里』指的是哪里它不知道。因为第一个和第二个是两个不同的 session,相互隔离。」<span class="ok">✓ 6/6</span><br>
+<b>(b)</b> 「session 不能,因为放在 ask 里面每次都是新开一个,它要放到调用端。」<span class="warn">△ 3/6 —— 没答 agent</span>
+</div>
+
+<div class="ans"><span class="lbl">标准答案</span>
+<h4>(a) 对,而且有实测佐证</h4>
+<pre><code>无 session  轮2 -&gt; "I need to know which vacation destination you're asking about!"
+            调用序列: (无)</code></pre>
+<p><b>补一个可观察的细节:<code>调用序列</code> 会是 <code>(无)</code></b> —— 它连工具都不会调,因为 <code>city</code> 这个参数填不出来。</p>
+<p><b>措辞微调:不是「隔离」,是「丢弃」。</b>「隔离」是你<b>有意</b>让两个会话互不干扰;这里是第一轮的历史随函数返回被垃圾回收了。</p>
+
+<h4>(b) 「不能」和「不该」的差别</h4>
+<p><b><code>session</code> = 不能。</b>它是状态本身,存在的唯一理由就是「活得比单轮长」。建在函数里,<b>功能直接失效</b>。</p>
+<p><b><code>agent</code> = 不该(但不会错)。</b>agent 是个<b>无状态的配置捆绑包</b> —— client + instructions + tools + middleware 捆在一起。建它不联网、不花钱,重建一百次结果完全一样。实测:</p>
+<pre><code>a1 is a2 : False                                ← 两个完全不同的 agent 对象
+新 agent + 旧 session -&gt; Your name is Hongyuan.  ← 照样记得</code></pre>
+<p><b>换了 agent 对象,只要 session 是同一个,记忆就在 —— 状态在 session 身上,不在 agent 身上。</b></p>
+<p>所以 agent 建在 <code>ask()</code> 里:不会出错,但 ① 每轮重建是纯浪费 ② <code>create_session()</code> 是 agent 的方法,session 要提出去 agent 只能跟着提出去 ③ 职责混乱 —— <code>ask()</code> 既「建」又「用」,所以它<b>没法被复用来问第二句</b>。</p>
+</div>
+
+<div class="key"><span class="lbl">必背</span>
+<p><b><code>session</code> 是「不能」,<code>agent</code> 是「不该」。</b></p>
+<p>一个变量能活多久,由它<b>被创建在哪里</b>决定。要跨三轮活着,就建在三轮的外面。<br>
+Java 里的老规矩:<b>别在方法里 <code>new</code> 你要复用的东西</b> —— 不是因为 <code>new</code> 贵,是因为在方法里 <code>new</code> 就意味着它活不过这个方法。</p>
+</div>
+
+<div class="pg"></div>
+<h2 style="color:#c0392b">第 6 题 · Session 的两个坑 <span class="bad">(0 分,必补)</span></h2>
+
+<div class="q"><span class="tag">第 6 题 · 记忆</span><span class="score">0 / 8</span>
+<p>Session 有两个坑,是什么?</p>
+</div>
+
+<div class="mine"><span class="lbl">我的答案</span>
+「其中一个跟之前一样,不能放到 ask 里面。另一个不知道,忘记了。」<span class="bad">✗</span>
+</div>
+
+<div class="ans"><span class="lbl">标准答案</span>
+<p><b>先澄清:</b>「不能放 ask 里」是<b>用法错误</b>(第 5 题已给分)。这里问的是 —— <b>即使你用对了,session 本身还有两个设计局限。</b></p>
+
+<h4>坑 ①:它只在内存里</h4>
+<p>进程一退出,<b>全没了</b>。今天聊了 20 轮,它记得你喜欢 Bali;关掉程序,明天重启 → 一张白纸。</p>
+<p>想做「用户关掉网页明天回来还记得」,必须自己持久化。实测可行:</p>
+<pre><code>json.dump(session.to_dict(), open("session.json", "w"))             # 存
+session = AgentSession.from_dict(json.load(open("session.json")))   # 读
+
+to_dict() 的 key : ['type', 'session_id', 'service_session_id', 'state']
+从磁盘恢复的 session -&gt; Auckland is your favorite city—remembered!</code></pre>
+
+<h4>坑 ②:它会无限增长</h4>
+<p>每轮只往 list 里加,<b>从来不删</b>。而 LLM 是无状态的 —— <b>每次请求都要把全部历史重发一遍</b>。</p>
+<pre><code>轮 1   发   200 token
+轮 10  发  3000 token
+轮 50  发 20000 token
+轮 80  💥 撑爆上下文窗口(qwen3:8b 是 32768)</code></pre>
+<p>两个后果:<b>成本线性上涨</b>(聊得越久每一句越贵)、<b>最终直接报错</b>。框架给了闸门但没替你决定策略:</p>
+<pre><code>run(..., compaction_strategy=..., tokenizer=...)
+#         ^^^^^^^^^^^^^^^^^^ 历史太长时怎么压缩:丢旧的?摘要化?</code></pre>
+<p>这是<b>第 13 课 Agent Memory</b> 的内容,现在只要知道这个闸门存在。</p>
+</div>
+
+<div class="key"><span class="lbl">必背 —— 两个坑其实是一对</span>
+<p><b>① 只在内存</b> → 你想让它记久一点<br><b>② 会无限增长</b> → 记久了就撑爆、就贵</p>
+<p><b>做完「持久化」作业你会立刻撞上第二个坑。</b>真实产品里这两条是同一道题:<b>记多久、记什么、什么时候忘</b>。那就是 Agent Memory。</p>
+</div>
+
+<h2>第 7 题 · <code>Annotated</code> 的第二格</h2>
+
+<div class="q"><span class="tag">第 7 题 · 陷阱</span><span class="score">9 / 10</span>
+<pre><code>def get_cost(days: Annotated[int, 0]) -&gt; str: ...</code></pre>
+<p>(a) schema 里 <code>days</code> 有 <code>description</code> 吗?(b) 为什么?<code>Annotated</code> 第二格到底是什么?(c) 报错吗?</p>
+</div>
+
+<div class="mine"><span class="lbl">我的答案</span>
+「不报错。没有 desc。因为第二项为 0,它不是 desc —— 事实上中括号里的第二项就是它的 desc,这个是告诉 LLM 这个参数是什么意义的,这样可以帮助 LLM 传更准确的参数。」<span class="ok">✓ 三问全对</span>
+</div>
+
+<div class="ans"><span class="lbl">标准答案 —— 补一刀:为什么 <code>0</code> 被丢掉</span>
+<p><b>Python 根本不管第二格是什么。</b></p>
+<pre><code>get_args(Annotated[str, "Quarter, e.g. 'Q3 2023'"])
+# -&gt; (&lt;class 'str'&gt;, "Quarter, e.g. 'Q3 2023'")
+#     ^^^^ 真类型      ^^^^^^ 元数据,Python 自己完全不碰</code></pre>
+<p>你放 <code>0</code>、放字典、放一个函数,Python 都接受,只负责<b>原样保存</b>。<b>真正定规矩的是 MAF:</b></p>
+<blockquote>元数据里的第一个<b>字符串</b>,当作这个参数的 <code>description</code>。</blockquote>
+<p>你给的是 <code>int</code>,不符合约定 → <b>静默忽略</b>,<code>description</code> 这个 key 压根不生成(实测确认:<code>days</code> 的 schema 里连这个 key 都没有)。</p>
+<p>对照 Java:就像 <code>@Param</code> 注解要求传 <code>String</code>,你传了个 <code>int</code>。区别是 <b>Java 编译期就会拦住你,Python 要等到运行时,而且根本不拦。</b></p>
+
+<h4>顺带确认:这三行是完全不同的三件事</h4>
+<pre><code>days: Annotated[int, "描述"]      # 参数说明 → 进 schema
+days: int = 0                     # 默认值   → 这个参数变成可选的
+days: Annotated[int, "描述"] = 0  # 两个都要</code></pre>
+</div>
+
+<div class="key"><span class="lbl">必背 —— 最实用的一个调试动作</span>
+<pre><code>import json
+print(json.dumps(my_tool.to_json_schema_spec(), ensure_ascii=False, indent=2))</code></pre>
+<p><b>打出来的就是框架实际发给模型的那段 JSON。</b>工具描述有没有生效、参数说明在不在 —— <b>不要猜,打一遍。</b></p>
+<p>本课踩的三个坑都是「静默失败」:<code>approval_mode="never required"</code>(多个空格)、<code>.get()</code> 不带默认值、<code>Annotated[int, 0]</code>。<b>共同点:Python 不拦,框架不拦,只能自己去看生成物。</b></p>
+</div>
+
+<div class="pg"></div>
+<h2 style="color:#c0392b">第 8 题 · 三种编排 · 选型 <span class="bad">(半分,必补)</span></h2>
+
+<div class="q"><span class="tag">第 8 题 · 选型</span><span class="score">6 / 12</span>
+<p><code>ex03</code> 的三个变体,顺序分别由谁决定?各自适合什么场景?</p>
+</div>
+
+<div class="mine"><span class="lbl">我的答案</span>
+「A 顺序由程序员开发的程序自己决定。B 顺序由新的 agent 里面的 desc 决定,大模型来决定。C 顺序纯粹由大模型决定……如果在 tool 的 desc 里写入该如何调用,那么大模型也能很清晰的调用它。」<span class="ok">✓「谁决定」三个全对</span> <span class="bad">✗「什么时候用」一个没答</span>
+</div>
+
+<div class="ans"><span class="lbl">标准答案</span>
+<p><b>第一列满分,而且抓住了一个容易错的点</b> —— 很多人会把 B 答成「框架决定」。你答对了:B 和 C <b>都是模型在决定顺序</b>,框架只负责执行。</p>
+<p>微调措辞:B 里读的是 <code>as_tool(description=...)</code> 传进去的那个 description,不是被包装那个 agent 的 <code>instructions</code>。(默认取 <code>agent.description</code>,不写就是空的 —— 那是坑 1。)</p>
+
+<h4>你漏了的:B 和 C 的真正区别<b>不在顺序</b>,在接口形状</h4>
+<table>
+<tr><th></th><th>接口形状</th><th>下游是什么</th></tr>
+<tr><td><b>A</b></td><td>Python 变量,<b>原样传递,零损耗</b></td><td>agent</td></tr>
+<tr><td><b>B</b></td><td><span class="bad">只有一个 <code>task: str</code></span></td><td>agent(自带 LLM 循环)</td></tr>
+<tr><td><b>C</b></td><td><span class="ok">真实参数(有名字、有类型、有描述)</span></td><td>普通函数</td></tr>
+</table>
+<pre><code># B:数据和意图挤在一个字符串里,还得过一遍模型的嘴
+analysis_agent({'task': 'Q3 2023 sales: NA 12.5M, EU 8.2M. Analyze trend.'})
+
+# C:schema 替你分好了
+analyze({'figures': 'Q3 2023: NA 12.5M, EU 8.2M', 'question': 'the trend'})</code></pre>
+<p><b><code>as_tool()</code> 把结构化接口压成一个字符串,是纯损失。</b></p>
+
+<h4>完整答案</h4>
+<table>
+<tr><th style="width:16%">变体</th><th style="width:14%">顺序由谁</th><th>什么时候用</th></tr>
+<tr><td><b>A 写死</b></td><td>代码</td><td>流程<b>确定且不变</b>,且<b>必须 100% 执行</b> —— 合规检查、审计日志、固定报表。<b>确定性最高,可见性最高。</b></td></tr>
+<tr><td><b>B agent as tool</b></td><td>模型</td><td>子任务<b>自己需要「工具 + 循环」</b>(它真配当 agent):不同人格 / 不同模型 / 不同工具组 / 不同权限边界。<b>且子任务之间互相独立</b> —— 那时并行是纯收益。</td></tr>
+<tr><td><b>C 普通工具</b></td><td>模型</td><td><b>默认选择。</b>子任务只是个函数,不需要自己的判断力。</td></tr>
+</table>
+</div>
+
+<div class="key"><span class="lbl">必背 —— 两条口诀</span>
+<p><b>① 有数据依赖(A 的输出要喂给 B)就别用变体 B。</b>模型会把两个工具<b>并行</b>发出去,B 拿不到 A 的结果,只能编。</p>
+<p><b>② 想让 LLM 决定下一步,你需要的是【工具】,不一定是【agent】。</b>子任务自己需要「工具 + 循环」→ 它配当 agent;否则它只是个函数。</p>
+</div>
+
+<div class="pg"></div>
+<h2 style="color:#c0392b">第 9 题 · agent-as-tool 为什么编数据 <span class="bad">(0 分 · 本课最重要的一题)</span></h2>
+
+<div class="q"><span class="tag">第 9 题 · 失败模式</span><span class="score">0 / 10</span>
+<p>变体 B 跑出来编了 <code>Q1 $10.8M / Q2 $11.2M</code> 两个不存在的数字。(a) 直接原因是什么?(b) 把约束从 <code>instructions</code> 挪到 <code>description</code> 能根治吗?为什么?</p>
+</div>
+
+<div class="mine"><span class="lbl">我的答案</span>
+<b>(a)</b>「直接原因是它找不到数据,运行 tool 之后没有数据,于是便胡编了一个数据。」<span class="bad">✗</span><br>
+<b>(b)</b>「能根治,必须告诉它没有数据就说没有数据,不能胡编数据。」<span class="bad">✗</span>
+</div>
+
+<div class="ans"><span class="lbl">标准答案</span>
+<p><b>两问都答成了另一个场景 —— 你说的是 ex04 的 Paris,不是 ex03 变体 B。这是两种不同的病。</b></p>
+
+<h4>现场</h4>
+<pre><code>→ retrieval_agent({'task': 'Fetch raw sales figures for the last quarter.'})
+→ analysis_agent({'task': '...The actual figures are [Q3 $12.5M, Q2 $11.2M, Q1 $10.8M]'})
+→ get_sales({'quarter': 'Q3 2023'})        ← retrieval 这时才真正去拿数
+→ analyze(...)</code></pre>
+<p><b>两个外层调用全发完了,内层的 <code>get_sales</code> 才开始跑</b> —— 说明 router 在<b>同一轮</b>里把两个工具一起发了出去,也就是<b>并行</b>。</p>
+
+<h4>(a) 直接原因:并行发了调用,analysis 没等 retrieval</h4>
+<pre><code>router 同时发出  ┌─ retrieval_agent(...)    ← 这个才刚开始去拿数
+                 └─ analysis_agent(task=?)  ← 这个【现在】就要填 task</code></pre>
+<p><code>as_tool()</code> 包出来的工具<b>只有一个 <code>task: str</code>,而且是必填</b>。模型必须当场把它填满,数据还在路上 —— <b>于是它编了一组。</b></p>
+<p><span class="bad">注意:</span>工具明明拿到了真数据。<code>get_sales</code> 返回了 <code>North America 12.5M, Europe 8.2M, Asia-Pacific 6.8M</code>。<b>问题是 analysis 压根没等这个返回值。</b></p>
+<p>还有个细节:它填进去的 <code>'Analyse figures and state the trend. ...'</code> 前半句<b>就是 description 原文</b>,被一字不差抄进了 task —— <b>它把说明书当成了任务内容。</b></p>
+
+<h4>(b) 不能根治 —— 而且有反向证据</h4>
+<pre><code># 原版:顺序写在 instructions 里 → 跑出来顺序正确 ✅
+"First call retrieval_agent to get data, then pass that data INSIDE the task string"
+
+# 改版:挪到 description → 💥 并行发出,编了数据
+retrieval.as_tool(description="...Call this before any analysis.")</code></pre>
+<p><b>挪到 description 之后反而翻车了。</b>因为 <code>"Call this before any analysis"</code> 是一句<b>对单个工具的描述</b>,而 <code>"First... then..."</code> 是一句<b>顺序暗示</b>。少了那个暗示,模型更容易一轮全发。</p>
+</div>
+
+<div class="key"><span class="lbl">⭐ 本课最重要的一条</span>
+<p><b><code>as_tool()</code> 根本没有办法表达「工具 B 依赖工具 A 的输出」。</b></p>
+<p>写在 <code>instructions</code> 是<b>劝</b>。写在 <code>description</code> 也是<b>劝</b>。<b>两个都只是建议,都管不住并行。</b></p>
+</div>
+
+<h4>两个病的区别(这才是这题的考点)</h4>
+<table>
+<tr><th></th><th>ex04 的 Paris</th><th>ex03 的变体 B</th></tr>
+<tr><td>工具被调用了吗</td><td>调了,返回「没有数据」</td><td>调了,返回了<b>真数据</b></td></tr>
+<tr><td>模型为什么编</td><td>它<b>选择</b>编(或选择老实)</td><td>它<b>被迫</b>编 —— 必填字段,数据还没到</td></tr>
+<tr><td>病根</td><td><b>模型的诚实度</b></td><td><b>结构</b></td></tr>
+<tr><td>怎么治</td><td><span class="ok">把失败原因说清楚 → 你做对了</span></td><td><span class="bad">提示词治不了,得换结构</span></td></tr>
+</table>
+<p><b>ex04 那题,工具有机会说话,模型有选择权。ex03 变体 B,模型在数据到达之前就必须交卷 —— 再诚实的模型也没法凭空变出数据。</b></p>
+
+<h4>真正的解法:换结构</h4>
+<pre><code># ✅ 变体 C:依赖写进【参数】
+analyze(figures: Annotated[str, "exactly as returned by get_sales"], question: ...)
+
+# ✅ 变体 A:代码写死,100% 可靠
+data   = await retrieval.run(q)
+result = await analysis.run(f"Analyze: {data}")</code></pre>
+
+<div class="key"><span class="lbl">并行工具调用:白送的福利,也会反咬一口</span>
+<table>
+<tr><th>子任务之间</th><th>并行的效果</th><th>agent-as-tool 合适吗</th></tr>
+<tr><td>互相独立(查天气 + 查汇率)</td><td><span class="ok">白赚一轮</span></td><td><span class="ok">合适</span></td></tr>
+<tr><td>有数据依赖(A 的输出喂给 B)</td><td><span class="bad">B 拿不到数据,只能编</span></td><td><span class="bad">不要用</span></td></tr>
+</table>
+</div>
+
+<div class="pg"></div>
+<h2>第 10 题 · 静默降级 · <code>return</code> vs <code>raise</code></h2>
+
+<div class="q"><span class="tag">第 10 题 · 设计</span><span class="score">7 / 8</span>
+<pre><code>A.  rate.get(city, 200) * days
+B.  rate.get(city) * days
+C.  rate[city] * days
+D.  if city not in rate: return f"No cost data for '{city}'. Available: {', '.join(rate)}"</code></pre>
+<p>(a) 按「诚实程度」从低到高排序。(b) agent 的工具里,「查不到数据」该用 <code>return</code> 还是 <code>raise</code>?为什么?</p>
+</div>
+
+<div class="mine"><span class="lbl">我的答案</span>
+<b>(a)</b>「A 最不诚实,然后是 B、C,D 最诚实。」<span class="ok">✓ 4/4</span><br>
+<b>(b)</b>「该用 return 不能用 raise,因为 <b>raise 会吞掉异常</b>。」<span class="warn">△ 3/4 —— 主语说反了</span>
+</div>
+
+<div class="ans"><span class="lbl">标准答案</span>
+<h4>(a) 排序正确</h4>
+<pre><code>A (假数据 200)  &lt;  B (None,下游炸)  &lt;  C (KeyError 当场炸)  &lt;  D (说清原因 + 给替代)
+最不诚实 ←——————————————————————————————————————————————→ 最诚实</code></pre>
+<p><b>A 和 B 的区别值得记住:</b><code>.get()</code> 不带默认值<b>不是消除了错误,是把错误推迟了</b>。实测报错是 <code>TypeError: unsupported operand type(s) for *: 'NoneType' and 'int'</code> —— <b>这句话里没有 Paris、没有 rate、没有「字典里查不到」</b>。而 <code>rate['Paris']</code> 会直接说 <code>KeyError: 'Paris'</code>,点名。</p>
+
+<h4>(b) 结论对,主语错了</h4>
+<p><b>不是 <code>raise</code> 吞,是【框架】吞。</b></p>
+<pre><code>raise ValueError("No cost data for Paris")
+        ↓
+框架接住,不往上抛
+        ↓
+模型收到的只有:  Function 'get_destination_cost' raised an exception
+                 ^^^ 没有 "Paris",没有「没有数据」,没有你写的那句话</code></pre>
+<p>实测后果:模型回答 <code>"there was an issue with the function call... try again later"</code> —— <b>它把「数据缺失」说成了「系统故障」</b>。用户再试一百次,Paris 也不会有价格。</p>
+<p>还有个雷:<b>连续 3 次异常 → <code>Function invocation limit reached</code>,整个 agent 罢工。</b></p>
+</div>
+
+<div class="key"><span class="lbl">必背 —— 分界线</span>
+<p><b>可预期的业务情况</b>(没有这个城市的数据)→ <code>return</code> 一句说明 ✅<br>
+<b>真正的程序 bug</b>(连不上数据库)→ <code>raise</code>,让它响 ✅</p>
+<p>这跟你在 Java 后端的习惯是反的 —— 那边抛 <code>NotFoundException</code> 让全局异常处理器接住很正常。<b>这里没有那个处理器,模型就是你唯一的「调用方」,而它只能读字符串。</b></p>
+<p><b>D 里那句 <code>Available: {', '.join(rate)}</code> 是整个改动里最值钱的一行</b> —— 实测模型因此主动说出了:「Paris 没有,但 Bali / Tokyo / Sydney 有」。<b>你给工具返回什么,直接决定了 agent 的产品体验。</b></p>
+</div>
+
+<div class="pg"></div>
+<h2>加分题 (a) · harness 和 agent framework 的区别</h2>
+
+<div class="q"><span class="tag">加分 a · 概念</span><span class="score">2 / 10</span>
+<p>harness 和 agent framework 的区别,一句话。</p>
+</div>
+
+<div class="mine"><span class="lbl">我的答案</span>
+「harness 是一个生态,包含了整个 agent 的运行环境等。agent framework 只是用来创建 agent 的。」<span class="bad">✗ 答成了「大 vs 小」</span>
+</div>
+
+<div class="mine"><span class="lbl">ChatGPT 的答案(供对照)</span>
+「Agent Framework 是帮助开发者构建 Agent 的开发框架,而 Agent Harness 是围绕 LLM 组织工具、上下文和执行流程,使 Agent 能够实际运行的整套机制。」
+</div>
+
+<div class="ans"><span class="lbl">标准答案</span>
+<h4>harness 是一个「职责」,不是一个产品类别</h4>
+<p><b>harness 要干的那件事,就是你第 1 题答出来的那个循环:</b></p>
+<pre><code>发请求(全部历史 + 全部工具 schema)
+   → 模型返回 tool_use
+   → 解析、执行工具(可能并行)、吞异常
+   → 结果追加进历史
+   → 回到第一行
+   → 模型不再要工具 → 返回最终答案</code></pre>
+<p><b>问题不是「什么是 harness」,而是「这个循环由谁来写」。</b>有三种答案:</p>
+<table>
+<tr><th style="width:8%">#</th><th style="width:26%">谁提供</th><th>举例</th><th style="width:18%">跑在哪</th></tr>
+<tr><td>①</td><td><b>你手写</b></td><td><code>while True:</code> + <code>if stop_reason == "tool_use"</code></td><td>你的机器</td></tr>
+<tr><td>②</td><td><b>框架,在你的进程里</b></td><td><b>MAF</b>、LangGraph、Anthropic Tool Runner</td><td>你的机器</td></tr>
+<tr><td>③</td><td><b>厂商,在他们服务器上</b></td><td>Anthropic Managed Agents、Copilot harness</td><td>厂商的机器</td></tr>
+</table>
+
+<h4>「agent framework 只是用来创建 agent 的」—— 不对</h4>
+<p><b>框架最主要给你的东西,恰恰就是那个循环。</b></p>
+<pre><code>await agent.run("帮我查一下 Q3 销售额")
+#     ^^^^^^^^^ 这一行背后整个循环,都是 MAF 替你跑的</code></pre>
+<p><b>MAF 就是一个 harness</b>(第 ② 种)。创建 agent 只是顺手的事,真正值钱的是帮你跑循环、管历史、并行调工具、处理异常。</p>
+
+<h4>怎么评价 ChatGPT 那个答案</h4>
+<table>
+<tr><th>部分</th><th>评分</th><th>理由</th></tr>
+<tr><td>harness 的定义</td><td>8 / 10</td><td>「围绕 LLM 组织工具、上下文和执行流程」准确简洁</td></tr>
+<tr><td>framework 的定义</td><td>3 / 10</td><td>「框架是帮助构建 X 的框架」是同义反复;「<b>开发</b>框架」暗示只管开发期,但 MAF 最值钱的在运行期</td></tr>
+<tr><td>两者的关系</td><td>2 / 10</td><td>「A 是……,而 B 是……」的并列句式<b>制造了一个假的二选一</b></td></tr>
+</table>
+<p><b>验证这个答案好不好,问一个追问就行:「那 Microsoft Agent Framework 是 framework 还是 harness?」</b></p>
+<p>按 ChatGPT 那句话 —— <b>答不上来</b>,因为它把两者定义成了并列的两样东西。<br>
+按「职责 vs 供应方式」—— 立刻能答:<b>MAF 是一个 framework,它提供的东西是 harness。</b></p>
+
+<h4>一个实打实的出处</h4>
+<p>Anthropic 自己的文档把 agent 的构建方式按<b>两个独立的问题</b>切:<b>who supplies the harness (the agent loop + context management)</b> / <b>who supplies the deployment</b>,然后给出四种组合:</p>
+<table>
+<tr><th>方式</th><th>harness 谁给</th><th>跑在哪</th></tr>
+<tr><td>手写循环</td><td><b>你</b></td><td>你</td></tr>
+<tr><td>Tool Runner</td><td><b>SDK</b>(harness only)</td><td>你</td></tr>
+<tr><td>Managed Agents</td><td><b>Anthropic</b></td><td><b>Anthropic</b></td></tr>
+<tr><td>Claude Agent SDK</td><td><b>SDK</b>(harness only)</td><td>你</td></tr>
+</table>
+<p>注意 <b>"harness only — you host"</b> 这个标注:<b>harness 和 deployment 是两条独立的轴。</b>一个库可以只给你 harness 不管部署。</p>
+</div>
+
+<div class="key"><span class="lbl">必背 —— 答题版本</span>
+<p><b>harness 是一个职责:围绕 LLM 跑 agent 循环 —— 发请求、解析工具调用、执行、拼历史、判断何时停。</b><br>
+<b>agent framework 是供应这个职责的一种方式(跑在你自己的进程里)。</b><br>
+另外两种方式:你手写那个循环;或者厂商在他们服务器上跑(Managed Agents)。<br>
+<b>所以 MAF 是一个 framework,它给你的东西就是 harness。</b></p>
+</div>
+
+<h4>附:托管 harness 和框架的真正区别</h4>
+<table>
+<tr><th></th><th>厂商托管的 harness</th><th>框架</th></tr>
+<tr><td>控制点</td><td><b>预定义的几个</b>(审批策略 <code>always_allow</code> / <code>always_ask</code> / <code>auto</code>)</td><td><b>任意插入点</b>(middleware,想插哪插哪)</td></tr>
+<tr><td>你能做什么</td><td>在它给的口子上<b>旁观 / 放行 / 拒绝</b></td><td><b>真的夹在调用链里</b> —— 改参数、改结果、拦截、缓存、重试</td></tr>
+<tr><td>比喻</td><td><b>旁观</b></td><td><b>拦截</b></td></tr>
+<tr><td>运维</td><td>不用管</td><td>自己部署、扩容、存状态</td></tr>
+</table>
+<p><b>这就是第 3 题洋葱模型的意义</b> —— 那种「能在工具前后任意插代码」的能力,托管 harness 给不了你。</p>
+
+<div class="pg"></div>
+<h2>加分题 (b) · 自动化场景下 agent 反问怎么办</h2>
+
+<div class="q"><span class="tag">加分 b · 生产</span><span class="score">3 / 10</span>
+<p>你要做一个<b>每晚自动跑</b>的 agent,它可能遇到信息不全需要反问。怎么处理?说两种做法。</p>
+</div>
+
+<div class="mine"><span class="lbl">我的答案</span>
+「其中一种做法,就是做成交互式的。另外一种做法,就是忽略这个反问,但后面结果就不确定了。」<span class="bad">✗</span>
+</div>
+
+<div class="ans"><span class="lbl">标准答案</span>
+<h4>两个答案的问题</h4>
+<p><b>①「做成交互式」—— 跟题目前提冲突。</b>每晚自动跑 = 凌晨 3 点没人在;交互式需要有人坐在终端前回答。<code>input()</code> 会一直阻塞,任务卡死到天亮。(<b>但方向是对的</b> —— 「给它一个能回答的通道」确实是正路,只是通道不能是同步的。)</p>
+<p><b>②「忽略这个反问」—— 这不是一个做法,是在描述故障。</b>agent 反问之后,这次运行的输出<b>就是那句反问</b>,没有结果可以忽略。而且<b>你不会知道它失败了</b>,因为退出码是 0。<b>这是第 10 题的 agent 版本 —— 静默降级。</b></p>
+
+<h4>四种真正的做法</h4>
+<p><b>① 异步的人在环(human-in-the-loop)</b></p>
+<pre><code>agent 要反问 → 把问题发到 Slack / 邮件 / 工单
+             → 任务挂起,状态存盘(session.to_dict())
+             → 人第二天回答
+             → 从存档恢复 session,接着跑</code></pre>
+<p>通道是<b>异步</b>的,不是 <code>input()</code>。正好用上 session 持久化。</p>
+
+<p><b>② ⭐ 禁止它反问,但强制它说出假设</b></p>
+<pre><code>instructions = ("If information is missing or ambiguous, DO NOT ask questions. "
+                "Pick the most reasonable option, proceed, and **state your "
+                "assumption explicitly** in your answer.")</code></pre>
+<p><b>"state your assumption" 这半句才是关键。</b>只写 "don't ask, just pick" → 它瞎猜还不告诉你 = 静默降级;加上这半句 → 它瞎猜,但日志里留了痕,<b>可审计</b>。</p>
+
+<p><b>③ 让歧义不可能发生(最彻底)</b> —— 输入端:定时任务传进去的参数就是确定的,不留开放式问题;工具端:返回值强制单一结果。<b>这是设计阶段解决,不是运行时解决。</b></p>
+
+<p><b>④ 检测到反问就响亮地失败</b></p>
+<pre><code>reply = await agent.run(task, session=s)
+if "?" in reply and CALLS == []:        # 没调任何工具,还反问了
+    raise SystemExit("需要人工介入:" + reply)   # 退出码非 0 → 监控告警</code></pre>
+<p><b>宁可失败,不要瞎跑。</b>一个每晚自动跑的任务,最怕的不是失败,是<b>悄悄给了个错结果</b>。</p>
+<p>生产上通常 <b>② + ④ 一起用</b>:让它带着明确的假设往下走,同时监控「它是不是在反问」;真卡住了就告警,人来处理。</p>
+</div>
+
+<div class="key"><span class="lbl">必背</span>
+<p><b>同一个「反问」行为,在聊天框里是优点,在定时任务里是故障。</b></p>
+<p><b>一个 agent 好不好,一半取决于它放在什么环境里跑。</b></p>
+</div>
+
+<div class="pg"></div>
+<h2>必背清单(考前只看这一页)</h2>
+
+<table>
+<tr><th style="width:5%">#</th><th>结论</th></tr>
+<tr><td>1</td><td><b>模型选工具靠 <code>tools</code> schema(名字 + description + <u>参数形状</u>),不靠 <code>instructions</code>。</b> instructions 能影响,但只是「劝」,模型可以不听。</td></tr>
+<tr><td>2</td><td><b>工具的一切约束(何时用、数据从哪来、不许编)写进 description 和参数描述。</b> 写进 instructions 是最差的一种 —— 确定性和可见性一起丢。</td></tr>
+<tr><td>3</td><td><b><code>async def</code> 的函数,不 <code>await</code> 就等于没调用。</b> <code>f()</code> 只造 coroutine 对象,不执行。asyncio 是单线程协作式并发,没有「后台」可以扔。</td></tr>
+<tr><td>4</td><td><b>middleware 是洋葱:<code>[A, B]</code> → A 进 / B 进 / ★工具 / B 出 / A 出。</b> 最里层的 <code>call_next()</code> 就是工具。不调它就能<b>否决</b>。</td></tr>
+<tr><td>5</td><td><b><code>session</code> 是「不能」建在单轮函数里,<code>agent</code> 只是「不该」。</b> 状态在 session 身上;agent 是无状态配置包。</td></tr>
+<tr><td>6</td><td><b>Session 两个坑:① 只在内存(重启即失忆)② 无限增长(成本线性涨,最终撑爆 context)。</b> 闸门是 <code>compaction_strategy</code>。</td></tr>
+<tr><td>7</td><td><b><code>Annotated[T, "字符串"]</code> —— 只有<u>字符串</u>元数据会被当成 description,给别的类型会被静默丢弃。</b> 用 <code>to_json_schema_spec()</code> 自查。</td></tr>
+<tr><td>8</td><td><b>流程能写死 → 用 workflow;流程写不死 → 才需要 agent。</b> 「用提示词写死流程」是最差的那种。</td></tr>
+<tr><td>9</td><td><b><code>as_tool()</code> 无法表达「工具 B 依赖工具 A 的输出」。有数据依赖就别用 agent-as-tool</b>,它只适合互相独立的子任务。</td></tr>
+<tr><td>10</td><td><b>工具里「查不到数据」用 <code>return</code> 不用 <code>raise</code></b> —— 框架吞异常,你写的信息模型一个字看不到,连续 3 次还会触发调用上限。</td></tr>
+<tr><td>11</td><td><b>诚实是模型的选择,不是系统的保证。</b> 你把兜底值去掉,工具这一层诚实了;模型跟不跟着诚实,不由你决定。</td></tr>
+<tr><td>12</td><td><b>harness 是职责,framework 是供应方式。</b> MAF 是一个 framework,它给你的东西就是 harness。</td></tr>
+</table>
+
+<h2>本课产出</h2>
+<table>
+<tr><th style="width:38%">文件</th><th>内容</th></tr>
+<tr><td><code>02-agentic-frameworks/lesson.md</code></td><td>完整课堂笔记,含所有实测数据</td></tr>
+<tr><td><code>ex01_session.py</code></td><td>session 有无对照</td></tr>
+<tr><td><code>ex02_middleware.py</code></td><td><code>function_middleware</code> 把框架循环变可见</td></tr>
+<tr><td><code>ex03_who_decides.py</code> / <code>who_decides.py</code></td><td>三种编排对照(写死 / agent as tool / 普通工具)</td></tr>
+<tr><td><code>upgrade_travel_agent.py</code></td><td>ex04:session + middleware + Annotated + 干掉静默降级 + 交互式</td></tr>
+<tr><td><code>ex04-requirements.md</code></td><td>ex04 的需求说明</td></tr>
+</table>
+
+<h2>下一步</h2>
+<ol>
+<li><b>重做第 9 题和第 4 题</b> —— 这两题 0 分和 2 分,而且都是你自己跑出来的现象,不该丢。</li>
+<li><b>背第 8 题那张「什么时候用」的表</b> —— 面试最常问的就是选型。</li>
+<li><b>做 Session Agent(多会话隔离)和 Persistent Agent(持久化)</b> —— 直接对应第 6 题那两个坑。</li>
+<li>Multi-Model Agent 需要先 <code>ollama pull</code> 第二个模型(如 <code>qwen3:1.7b</code>),并给 <code>provider.get_client()</code> 加 <code>model</code> 参数。</li>
+<li>Sequential / Supervisor 两题已被 <code>ex03</code> 覆盖,可跳过。</li>
+</ol>
+
+<hr>
+<p style="color:#888;font-size:9pt;text-align:center;margin-top:24px;">
+AI Agents for Beginners · 第 02 课 · 测验与答案全集 &nbsp;·&nbsp; 2026-12-21
+</p>
+
+</body></html>

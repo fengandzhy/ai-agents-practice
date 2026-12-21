@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+
+# JetBrains IDE 的本机状态(含本地路径、打开过的文件记录)
+.idea/
