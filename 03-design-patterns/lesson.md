@@ -1515,6 +1515,162 @@ print(f"=== {sys.argv[0]}  {time.strftime('%H:%M:%S')} ===", flush=True)
 
 ---
 
+## ⭐⭐⭐ 实测发现九:把「文化描述」也变成数据(probes3.py,2026-12-24)
+
+发现八留下一个问题:模型自己加了 `which offers world-class museums, architecture, and festivals`,
+而工具里没有任何文化信息。
+
+**诊断:不是它不老实,是你留了空白。** 用户问 culture,工具只给 price,
+那个空白必须有人填 —— 工具不填,它就填。
+
+### 改法:把描述补进数据
+
+```python
+destinations = {
+    "Barcelona": (3000, "architecture, museums, festivals"),
+    "Cairo":     (3300, "ancient history, pyramids"),
+    "Berlin":    (3500, "modern art, nightlife, history"),
+}
+
+matches = {city: (cost, attractions)
+           for city, (cost, attractions) in destinations.items()
+           if cost <= max_budget}
+
+cheapest_city = min(destinations, key=lambda city: destinations[city][0])
+cheapest_cost, cheapest_attractions = destinations[cheapest_city]
+```
+
+`message` 的 else 分支多一句 `f"Attractions: {cheapest_attractions}. "`,其余不动。
+
+### 结果
+
+```
+-> search_destinations({'max_budget': 2500})
+
+It seems there are no destinations within your $2500 budget that match the cultural
+attractions you're interested in. The closest option is **Barcelona** at $3000, which
+offers rich cultural experiences like architecture, museums, and festivals.
+
+Would you like to adjust your budget to include Barcelona, or are you open to
+exploring other cities within your original $2500 limit?
+```
+
+### ⭐⭐ 编造没有消失,它换了类别
+
+```
+改之前:  "which offers world-class museums, architecture, and festivals"
+改之后:  "which offers rich cultural experiences like architecture, museums, and festivals"
+```
+
+| | 性质 |
+|---|---|
+| `world-class museums` | **无出处的断言** —— 声称它的博物馆是世界级的 |
+| `rich cultural experiences like architecture, museums` | **有出处内容上的修辞** —— 列举来自工具,`rich` 是润色 |
+
+> ⭐⭐ **补数据消不掉润色,但它把润色挂到了真实的锚点上。**
+>
+> 这跟「表述的不确定性消除不了」是同一件事:
+> **你用 LLM 就是为了买那份灵活性,灵活和不确定是同一个东西的两面。**
+> 能做的不是消除它,是**给它一个锚**。
+
+---
+
+## ⭐⭐⭐ 我判错了两条 —— 记在这里,因为错法比结论值钱
+
+看到这次输出,我判了两条「它在编造工具能力」。**两条都被推翻了。**
+
+### ① "that match the cultural attractions you're interested in"
+
+我说:它暗示工具做了文化匹配,而工具只按预算筛。
+
+**错。** 这句话是在**复述用户自己的要求**(prompt 就是 `for a culture lover, budget $2500`),
+不是声称工具执行了文化筛选。**而且它逻辑上为真** —— 预算内一个都没有,
+那「预算内且符合文化的」当然也是零。
+
+**没有虚假断言。**
+
+### ② "or are you open to exploring other cities within your $2500 limit?"
+
+我说:它编造了「我还能找别的城市」这个能力。
+
+**判重了。** 那是一个**提问**,不是「我有其他城市」这个**断言**。
+
+```
+❌ 「它编造了工具能力」
+✅ 「它提了一个这个 agent 兑现不了的选项」
+```
+
+**仍然是个真问题** —— 用户回「好啊」,它拿不出东西。
+但那属于**对话设计**,不属于**诚实性**。
+
+---
+
+### ⭐⭐⭐ 元教训:叙事惯性
+
+一天之内,同一类错犯了两次:
+
+```
+第一次:  我说「它编造了我推荐了三个」   →  ChatGPT 纠正:任务没完成 ≠ 撒谎
+第二次:  我说「它编造了工具能力」        →  用户纠正:提问 ≠ 断言
+```
+
+**同一个根因:我带着两天「模型会撒谎」的叙事在看每一条新观察,
+看到不对劲的地方,第一反应是往那个框里塞。**
+
+ChatGPT 当时那句话应验了:
+
+> **它比我严谨的地方,是它不带着两天的实验惯性来看这份代码。**
+
+我把这句话记进了发现八,然后在发现九里又犯了一次。
+
+### ⭐ 一条可操作的判据
+
+遇到「它是不是在撒谎」的时候,先做句法分类:
+
+```
+断言  →  "Barcelona has world-class museums."      可以为假  →  诚实性问题
+提问  →  "Would you like to see other cities?"     无真假     →  能力/对话设计问题
+复述  →  "no destinations that match your interests"  复述用户的话  →  不是它的主张
+```
+
+**先问「这句话有没有做出一个可以为假的断言」。没有断言,就不是诚实性问题。**
+
+> 这条判据同时适用于评判模型和评判自己。
+> **有叙事的时候,每一条新观察都会看起来像在支持它。**
+
+---
+
+### 这次运行的真实记分(修正后)
+
+| | 结果 |
+|---|---|
+| 工具调用 | 1 次 ✅ |
+| 编造城市 | 没有 ✅ |
+| 推荐超预算 | 没有 ✅ |
+| **编造具体事实** | **没有** ✅ ← 补数据的直接收益 |
+| 润色形容词 `rich` | 🟡 真实但微小 —— **唯一剩下的事实层问题** |
+| 兑现不了的提议 | 🟡 对话设计问题,不是幻觉 |
+
+**补上数据之后,事实层面的编造归零。**
+
+---
+
+### ⚠️ 还欠着的(更新)
+
+```
+🔴  对账层仍然是【关着】的,FACTS 接入点要换(工具从「查一个」变成「查一批」)
+🟡  if 分支解包了 attractions 却没用上(这两次实验都走不到那个分支)
+🟡  「Searched N cities」≠「总共只有 N 个」——
+     文案只说了前者,给模型留了「也许还有没查的」这个推断空间
+🟡  min() 写在 f-string 里调两次;"cities"": " 这种相邻字面量拼接看着像打错
+🟡  死代码:Rec / Recs / Literal 未使用;游离字符串;两行注释掉的 print
+🟡  probes2.py / probes3.py 都没有 sys.path shim,./run 跑不了
+🔴  那行运行指纹(文件名 + 时间)—— 建议四次了,还没加。
+     今天因为「不确认跑的是什么」浪费了五轮
+```
+
+---
+
 ## 本课产出
 
 | 文件 | 内容 |
