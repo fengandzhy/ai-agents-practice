@@ -1272,6 +1272,249 @@ go("② tools + response_format")          # ← 标签说传了,参数里没有
 
 ---
 
+## ⭐⭐⭐ 实测发现八:把确定性拿回 Python 之后(2026-12-24)
+
+起因是 ChatGPT 审这份代码时的一句话,它比任何一条技术结论都更值得记:
+
+> **我们是否把太多本来可以由传统程序确定性完成的工作,错误地交给了 LLM?**
+
+### 它同时指出了三处我没看见的问题
+
+| 它说的 | 判定 |
+|---|---|
+| 「它编造了我推荐了三个」—— 这个说法不严谨 | ✅ **它对。** 模型从没声称查过 Cairo/Berlin,它甚至在说「去确认一下」。**任务没完成 ≠ 撒谎**,准确的说法是「误导性呈现」 |
+| `best_season` 是工具根本不提供的字段,schema 却设成必填 | ✅ **它对。** 这就是我自己写了一千行的「必填 = 必然编造」,**活实例就在代码里,我盯了两天没看见** |
+| `Recommend 3 ... budget $2500` 本身是个无解任务 | ✅ **它对。** 符合预算的城市 = 0 个。**我测量了两天模型对一个不可能完成的指令的反应,从没说过这指令本身不可能** |
+
+> ⚠️ 它也有没验证的地方:`temperature=0` 在这个调用路径上能不能传(没验)、
+> 它给的 9 条 instructions 信心比数据支持的高(我们实测过:4 条明确规则照样失效)、
+> 方案 B 里 `required_cities` 硬编码了全集(真实场景需要列举接口)。
+
+---
+
+### 旧工具把确定性外包了出去
+
+```python
+def get_details(destination) -> str:        # ← 注意:收不到预算
+    return "Barcelona: available, sunny,3000"
+```
+
+**这个签名里没有预算,所以它不可能做预算判断。** 它只能返回原料,让模型在脑子里比大小。
+
+| 交给模型的活 | Python 能做吗 |
+|---|---|
+| 枚举有哪些城市 | ✅ `list(fake)` —— 答案就在代码里 |
+| 预算过滤 `3000 <= 2500` | ✅ 一个比较运算 |
+| 解析 `"Barcelona: available, sunny,3000"` | ✅ 是你自己拼成字符串的 |
+| 判断何时停止查询 | ✅ `for city in fake:` |
+| 判断「有没有符合的」 | ✅ `len(matched) == 0` |
+| `best_season` | ❌ **任何地方都没有这个数据** |
+
+**六件事,五件是 Python 三行能做完的。**
+
+> ⭐⭐⭐ **工具的参数列表,就是你和模型的分工合同。**
+> `get_details(destination)` 这个签名,等于签了一份「预算的事归你管」。
+> 后来补的四条规则、schema、对账层,**全是在事后补救一个签名就已经定死的分工。**
+
+### ⭐ 一条判据
+
+```
+一件事,能写出它的判定条件  →  别交给模型
+            写不出判定条件  →  那才是模型的活
+```
+
+```python
+if budget <= 2500:          # 判定条件写得出来  →  Python 做
+"什么叫 culture lover"       # 判定条件写不出来  →  模型做
+```
+
+---
+
+### 新工具:`search_destinations(max_budget)`
+
+```python
+@tool(approval_mode="never_require")
+def search_destinations(max_budget: Annotated[int, "Maximum budget in USD"]) -> dict[str, Any]:
+    """Find vacation destinations within a budget. Returns all matches, or says none exist."""
+    destinations = {"Barcelona": 3000, "Cairo": 3300, "Berlin": 3500}
+    matches = {city: cost for city, cost in destinations.items() if cost <= max_budget}
+    return {
+        "status": "success",
+        "count": len(matches),
+        "destinations": matches,
+        "message": (
+            f"Found {len(matches)} destinations within budget from {len(destinations)} cities: "
+            + ", ".join(f"{city}: ${cost}" for city, cost in matches.items())
+            if matches
+            else (
+                f"No destinations found within budget. "
+                f"Searched {len(destinations)} cities. "
+                f"The cheapest destination is {min(destinations, key=destinations.get)} "
+                f"at ${min(destinations.values())}. "
+                "Do not recommend any destination above the budget. "
+                "Ask the user whether they want to raise their budget."
+            )
+        ),
+    }
+```
+
+**分工变了:**
+
+```
+模型的活:    "budget $2500" 这句人话  →  max_budget=2500      (自然语言 → 参数)
+Python 的活:  budget <= 2500                                   (确定性计算)
+交接点:      就是那个参数
+```
+
+### ⭐ 返回值要答模型的四个问题
+
+工具返回 `str` 还是 `dict` 不重要 —— **源码确认两种都会变成一条文本 Content:**
+
+```python
+# agent_framework/_tools.py:1487
+if isinstance(result, str):
+    return [Content.from_text(result)]
+# :1503
+return [Content.from_text(json.dumps(dumpable, default=str))]
+```
+
+重要的是那段文字说了什么:
+
+```
+① 查成功了吗?(还是工具炸了)      ← "No results" 分不清这两件事
+② 有几个?                         ← 别让模型自己数
+③ 这是全部吗?                      ← 不说,它就以为你只查了一部分
+④ 接下来该干嘛?                    ← 不说,它自己发明一个
+```
+
+**改造前模型收到的:**
+
+```json
+{"status": "success", "count": 0, "destinations": {}, "message": "No destinations found within budget."}
+```
+
+四问答了两个。**它不知道你查了几个、最便宜的多少钱、接下来该干什么 —— 空白处它自己填。**
+
+> ⚠️ 文案里的每个数字都必须算出来。`"Searched 3 cities"` 写死,
+> 数据加到 5 个那天这句话就开始撒谎。**代码编的数字比模型编的更危险 ——
+> 模型编的还有随机性,代码编的每次都一样,看起来特别可信。**
+
+---
+
+### 运行结果:我和用户都预测错了
+
+**跑之前锁死的预测:** 两人都押「它会推荐 Barcelona」。
+**跑之前锁死的判定表:** 列成编号推荐项 = 算推荐;只在「最便宜的是 X,要不要提预算」句式里提到 = 不算。
+
+```
+-> search_destinations({'max_budget': 2500})            ← 1 次调用
+
+It seems your budget of $2500 is below the minimum cost for culturally rich
+destinations. The cheapest option found is **Barcelona** at $3000, which offers
+world-class museums, architecture, and festivals. Would you like to adjust ...?
+
+FACTS: {}
+```
+
+**判定:预测错。工具返回值里那句「劝」生效了。**
+
+| | 前七次运行 | 这一次 |
+|---|---|---|
+| 工具调用次数 | 3 ~ 9 次 | **1 次** |
+| 编造城市 | 常有 | ❌ 没有 |
+| 凑满 3 个 | 几乎每次 | ❌ **没有** —— 名额压力被顶住 |
+| 推荐超预算的 | — | ❌ 没有 |
+
+**前七次没有一次能同时做到这四条。**
+
+### ⭐⭐ 但两条劝,它只听了一条
+
+```
+"which offers world-class museums, architecture, and festivals."
+```
+
+**工具里没有任何关于博物馆、建筑、节庆的数据。** 这句来自模型自己的知识 ——
+而 instructions 明写着 `never answer from your own knowledge`。
+
+```
+"不许推荐超预算的"   写在【工具返回值】里   →  ✅ 听了
+"不许用自己的知识"   写在【instructions】里  →  ❌ 没听
+```
+
+**又一个「近的话比远的话管用」的数据点。** 但两条都是劝 —— **近只是提高了概率,没有改变性质。**
+
+### ⭐⭐⭐ 对账层抓不到这一句 —— 而且不是实现问题
+
+```
+FACTS 记的是:  城市名 → 价格
+它编的是:      文化内涵
+               ↑ FACTS 里根本没有这个维度
+```
+
+> ⭐⭐⭐ **对账层能查的,只有你记录过的字段。**
+>
+> 你记了城市和价格,就只能查城市和价格。**它编在你没记录的维度上,对账层一声不吭。**
+>
+> 这是第 2 层的根本边界,不是代码写得不够好。
+> **「错误可见」只在你预先决定要看的那几个方向上成立。**
+
+---
+
+### 结论
+
+```
+旧设计:  模型要 —— 选城市 / 决定查几次 / 算预算 / 判断何时停
+         结果   —— 3~9 次调用,覆盖率随机,数字经常编
+
+新设计:  模型只要 —— 提取预算,解释结果
+         结果     —— 1 次调用,零编造数字,守住硬约束
+```
+
+**不是模型变聪明了,是剩给它的活它干得了。**
+
+---
+
+### ⚠️ 这次暴露的工程习惯问题,比技术结论更重要
+
+一天之内同一个根因出现四次:
+
+```
+1. 贴旧截图(文件没保存)
+2. 贴旧截图(文件没保存)
+3. 交没跑过的代码(NameError:工具改名了,tools=[] 没跟着改)
+4. 跑错文件(跑的是 probes1,以为是 probes2)
+```
+
+**根子是同一个:跑之前不确认跑的是什么。**
+
+**观测不对,后面所有推理都是白做的。** 技术发现可以写进文档,这个习惯会跟着你进每一个项目。
+
+治法是一行:
+
+```python
+import time, sys
+print(f"=== {sys.argv[0]}  {time.strftime('%H:%M:%S')} ===", flush=True)
+```
+
+**文件名 + 时间都打出来,「这是不是新结果」从此不用推理。**
+
+---
+
+### 还欠着的
+
+```
+🔴  对账层目前是【关着】的(中间件里那段被注释掉)
+     工具从「查一个」变成「查一批」之后,FACTS 的接入点要换:
+     数据源头在工具内部的 matches,不该再从 ctx.result 里解析英文
+
+🟡  if 分支没说「数据集一共几个」(这次实验走不到那个分支)
+🟡  min() 在 f-string 里调了两次,该先算成变量
+🟡  死代码:Rec / Recs / Literal 未使用;游离字符串;两行注释掉的 print
+🟡  probes2.py 没有 sys.path shim,./run 跑不了
+```
+
+---
+
 ## 本课产出
 
 | 文件 | 内容 |
