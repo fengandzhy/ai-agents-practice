@@ -60,13 +60,13 @@ async def main() -> None:
     rule("这是另外一层调用")
     r = await travel_agent.run("Recommend 3 destinations for a culture lover, budget $2500.",
                     session=session,
-                    options={"response_format": Recs}
+                    # options={"response_format": Recs}
                                )
     print("type:",type(r.value))
-    # print(r)
+    print(r)
 
-    for x in r.value.recommendations:
-        print(x)
+    # for x in r.value.recommendations:
+    #     print(x)
 
 if __name__ == "__main__":
     asyncio.run(main())

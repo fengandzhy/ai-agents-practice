@@ -607,6 +607,9 @@ httpx.AsyncClient.send = spy          # ← 猴子补丁,之后所有请求都�
 ```
 
 > ⭐ **不是「工具被禁用了」,是「这个回合的输出形状已经被占了」。**
+>
+> ⚠️ **这一节的机制当时是【推】的。** 后来被 Ollama 维护者证实(见「实测发现七」),
+> 但**适用范围比这里写的窄** —— 它是 Ollama 的一个已知 bug,不是 LLM 的通用规律。
 > 这比「路被关了」更准 —— `tools` 照样发过去了,抓包验过。
 
 ### 生成过程:不是序列化,是「键盘被锁」
@@ -1050,19 +1053,222 @@ prompt 里写的是:  "budget $2500"
 > 真实系统里这很危险 —— 用户随口提的一个数(预算、份数、天数),
 > 可能原封不动变成 agent「查到」的结果。
 
-### 还差一半
+### B 组:同一个文件,只注释掉 `options=` 那一行
 
-**B 组还没在 `probes1.py` 里跑过** —— 把 `options=` 那行注释掉,再跑一次,
-这个干净实验的 2×2 才算完整。(`structured_travel.py` 里跑过 5 次,次次有调用,但那是另一个文件。)
+```
+-> get_details({'destination': 'Paris'})       ❌ 没数据
+-> get_details({'destination': 'Barcelona'})   ✅
+-> get_details({'destination': 'Cairo'})       ✅
+-> get_details({'destination': 'Berlin'})      ✅
+type: <class 'NoneType'>
 
-⚠️ B 组 `r.value` 是 `None`,遍历前要先切换打印:
+None of the available destinations (Barcelona: $3000, Berlin: $3500, Cairo: $4000)
+fit your $2500 budget. Would you like to adjust your budget range or explore other
+cities outside this dataset?
+```
+
+**数字逐项核对,零编造。** 而且失败信息又一次起作用了 ——
+先猜一个 Paris,碰壁,读到 `Cities with data: Barcelona, Cairo, Berlin.`,
+然后精确地查那三个,**一次都没多问**。
+
+### ⭐⭐⭐ 干净 2×2 的结论:它**拒绝了任务**
+
+| | `response_format` | 工具调用 | 推荐了几个 | 数字 |
+|---|---|---|---|---|
+| **A 组** | ✅ 传 | **0** | **3 个**(Paris / Rome / Kyoto) | **全编,全是 $2500** |
+| **B 组** | ❌ 不传 | **4** | **0 个** | **$3000 / $3500 / $4000,全真** |
+
+**同一句 prompt、同一个模型、同一套 instructions。唯一的差别是 `response_format`。**
+
+你问的是「推荐 3 个」。**B 组说「一个都没有」,还给了两条出路。**
+
+> ⭐⭐ **幻觉的公式在这里被完整验证:**
+>
+> ```
+> A 组:  必须回答 + 拿不到事实   =  编 3 个
+> B 组:  必须回答 + 拿到了事实   =  可以说「办不到」
+> ```
+>
+> **「必须回答」的压力两边一样大。差别只在手上有没有事实。**
+>
+> 这也反过来说明:**模型并不是「倾向于编」。给足事实,它会老老实实拒绝任务。**
+
+### ⭐ 比前一次 B 组更干净
+
+实测发现五里那次 B 组,开头是:
+
+```
+"Here are 3 culturally rich destinations within your budget of $2500:"    ← 假的
+```
+
+真话埋在第 6 行的 Note 里。**这次第一句就是真话** ——
+没有「错误可见但不显眼」的问题,信息架构和事实一致。
+
+---
+
+## ⭐⭐⭐ 实测发现七:根因找到了 —— 是 Ollama 的 bug,不是通用规律
+
+### 先更正一个说法
+
+**这不是「大模型的问题」,是 serving 层(Ollama)的问题。** 区别很实在:
+
+```
+模型的问题     →  换个模型能解决
+serving 的问题 →  换多少个模型都没用,要换 runtime 或者改架构
+```
+
+### 怎么定位的:绕开 MAF,裸 SDK 打 Ollama
 
 ```python
-    if r.value is not None:
-        for x in r.value.recommendations: print(x)
-    else:
-        print(r)
+from openai import OpenAI
+c = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+r = c.chat.completions.create(model="qwen3:8b", messages=MSGS, tools=TOOLS,
+                              response_format=RF, tool_choice="required")
 ```
+
+2×2 各跑 3 次,共 12 次调用:
+
+| `stream` | `response_format` | 工具调用次数 |
+|---|---|---|
+| False | False | 1, 1, 1 |
+| False | **True** | **0, 0, 0** |
+| True | False | 1, 1, 1 |
+| True | **True** | **0, 0, 0** |
+
+**排除了三件事:**
+
+```
+不是 MAF 的问题     裸 SDK 一样
+不是 stream 的问题   开关两种结果相同
+不是 tools 没发过去   抓包确认 1 个,名字对,tool_choice="auto"
+```
+
+### ⭐⭐⭐ 决定性的一条:`tool_choice="required"` 被**静默**吞掉
+
+| 组合 | `finish_reason` | 工具调用 |
+|---|---|---|
+| `response_format` + `tool_choice="auto"` | `stop` | **无** |
+| **`response_format` + `tool_choice="required"`** | `stop` | **无** |
+| `tool_choice="required"`,无 `response_format` | `tool_calls` | ✅ 调了 |
+
+`tool_choice="required"` 的协议语义是「**这一轮必须调工具**」。第三行证明它平时好使。
+
+**但只要同时传了 `response_format`,Ollama 就当没看见 —— 不报错,不警告,200 OK,然后不执行。**
+
+```
+你说:  这轮必须调工具
+它答:  好的(200 OK)
+实际:  没调
+```
+
+> ⭐⭐ **今天的主题(静默失败)这次出现在服务端,不在模型那边。**
+> 比模型撒谎更难查 —— 模型至少还在 `content` 里留了痕迹,这里连痕迹都没有。
+>
+> (这一条两个 issue 里都没人提。)
+
+### 官方 issue:两个都核实过
+
+| Issue | 标题 | 状态 |
+|---|---|---|
+| [ollama/ollama#11037](https://github.com/ollama/ollama/issues/11037) | *Providing JSON Schema results in ignoring tool calls* | **closed**(2025-06-10,报告者自行关闭) |
+| [ollama/ollama#18944](https://github.com/ollama/ollama/issues/18944) | *Models can't use tool-calls when format is set to json* | **open**,挂着 PR #18975 |
+
+维护者 **rick-github** 在 #11037 的解释:
+
+> **`format` builds a grammar that constrains every generated token**, so the schema should be
+> applied only to the final answer **after the tool results are in**, not sent alongside the tools.
+
+在 #18944 的解释:
+
+> JSON 模式强制输出匹配一个 JSON schema,**而 tool call 不匹配那个 schema**。
+
+#18944 下面还提到:**thinking 模型在 0.34.3 之前是好的,0.34.4 的 PR #18479 之后坏掉。**
+
+```
+本机版本:  ollama 0.40.22        ← 在受影响的线上,bug 未修
+```
+
+### ⚠️ 适用范围 —— 这条必须写死
+
+```
+❌  「结构化输出会压掉工具调用」            ← 不要这样记,会带到面试里出丑
+✅  「Ollama 0.34.4+ 上,传 format/response_format 会让模型跳过工具调用」
+```
+
+**OpenAI / Anthropic 的 API 上两者大概率能并存 —— 但我们没测过,不要替它们下结论。**
+
+---
+
+## ⭐⭐⭐ 正确的解法:两阶段(而它就是需求 ④)
+
+维护者那句话里有答案:**schema 只作用在最终答案上,工具结果拿到之后再加。**
+
+```python
+# 阶段 1:带 tools,【不传】 response_format   →  让它调工具,拿真数据
+r1 = await travel_agent.run(PROMPT, session=session)
+
+# 阶段 2:带 response_format,【不传】 tools   →  把真数据整理成对象
+r2 = await formatter.run(
+        f"Turn the following into structured data. Do not add or change any number.\n\n{r1}",
+        options={"response_format": Recs})
+```
+
+```
+阶段 1:  tools ✅   response_format ❌   →  真数据,散文
+阶段 2:  tools ❌   response_format ✅   →  真数据,结构化
+```
+
+**两个阶段各自只做一件事,所以不打架。**
+
+> ⚠️ 「注销掉 `options`」不是解法,是**放弃需求** —— 你要的是既结构化、又用真数据。
+
+### ⭐ 这正好就是需求 ④
+
+```
+需求 ④:两个单一职责 agent,写死顺序,第二个的输入里【真的包含】第一个的输出。
+```
+
+需求文件当初这么要求,是为了讲 **Pattern 3(单一职责)**。
+**现在它有了一个硬邦邦的工程理由:不拆开,在 Ollama 上根本跑不通。**
+
+> ⭐⭐ **「单一职责」在这里不是教科书上的道德说教 ——
+> 它是唯一能同时拿到真数据和结构化输出的办法。**
+
+而且顺带解决了 `source`:阶段 1 的工具调用被 `trace` 记进 `FACTS`,
+阶段 2 吐出来的每一条都能拿 `FACTS` 对账 —— **第 2 层和需求 ④ 可以一起做。**
+
+---
+
+## ⭐⭐ 元教训:我的探针自己撒了一次谎
+
+定位过程中我写了个裸 SDK 探针,打印的标签是:
+
+```
+② tools + response_format
+```
+
+实际那次调用**根本没传 `response_format`** —— `RF` 变量定义了,调用的时候忘了传:
+
+```python
+go("② tools + response_format")          # ← 标签说传了,参数里没有
+```
+
+于是我拿一个**从没做过的实验**当证据,连着给出两个错结论
+(「原解释是错的」「变量是 stream」),两条都发给了对方。
+
+```
+标签声称:  这是 response_format 的结果
+实际:      没有出处
+```
+
+> ⭐⭐⭐ **这跟模型填 `source='tool'` 是同一种错。**
+>
+> 而我手上就有 `dump_request.py` —— 把请求体打出来对一眼,这个错当场现形。
+> **我有第 2 层,没用。**
+>
+> **对账不是用来查模型的,是用来查「任何声称有出处的东西」的 —— 包括你自己的测试代码。**
+> 一个合理的、跟所有已知数据都吻合的解释,仍然可以是错的。
+> **流畅 ≠ 真,对人同样成立。**
 
 ---
 
