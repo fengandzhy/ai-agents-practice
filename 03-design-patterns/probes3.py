@@ -57,7 +57,7 @@ def search_destinations(max_budget: Annotated[int, "Maximum budget in USD"]) -> 
                 f"Attractions: {cheapest_attractions}. "
                 "Do not recommend any destination above the budget. "
                 "Ask the user whether they want to raise their budget."
-                "Do not offer to search other cities. The dataset has only these N."
+                f"Do not offer to search other cities. The dataset has only these {len(destinations)}."
             )
         )
     }

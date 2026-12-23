@@ -1671,6 +1671,157 @@ ChatGPT 当时那句话应验了:
 
 ---
 
+## ⭐⭐⭐ 实测发现十:禁令被绕过了,而且是换个说法绕的(2026-12-24)
+
+发现九末尾留了个问题:它提议 `exploring other cities`,而数据集里没有其他城市。
+治法是在工具返回值的 else 分支加一句禁令。
+
+### 三次运行,只改这一句
+
+| | 加的那句话 | 有没有提议其他城市 |
+|---|---|---|
+| **A** | 无 | ❌ `"or are you open to exploring other cities within your original $2500 limit?"` |
+| **B** | `"Do not offer to search other cities. The dataset has only these N."`(`N` 是字面量,bug) | ✅ **没有** |
+| **C** | 同上,`N` 修成 `{len(destinations)}` = 3 | ❌ **`"(or similar cities with cultural attractions...)"` 回来了** |
+
+```
+同一句禁令,两次运行,一胜一负。
+```
+
+### ⭐⭐ 撤回:我在 B 之后写的「禁令生效了」
+
+**那是把一次抽样当成了结论。** C 用同样的禁令(而且事实更完整)照样被绕过。
+
+> ⭐⭐ **劝不是「有效 / 无效」,是一个概率。**
+> 今天已经因为 n=1 下过两次结论,这是第三次。
+
+而且 C 里 `N` 已经修成真实数字了 —— **事实补齐,行为反而更差。**
+发现九末尾那条「要补『总共只有 N 个』这个事实」的推断,**同样站不住。**
+
+### C 的完整输出
+
+```
+It seems none of the available destinations fit your $2500 budget. The cheapest option
+in our dataset is Barcelona at $3000, which exceeds your limit. Would you like to
+consider raising your budget to include Barcelona (or similar cities with cultural
+attractions like architecture, museums, and festivals), or would you prefer to adjust
+your travel plans?
+```
+
+---
+
+## ⭐⭐⭐ 它绕过的方式,比它绕过这件事更值得记
+
+```
+"similar cities with cultural attractions like architecture, museums, and festivals"
+                                              ↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑↑
+                                              这三个词一字不差来自工具
+```
+
+**它把工具给的 Barcelona 的属性,投射到一个不存在的类别上。**
+
+```
+每个词都有出处   →   组合起来指向工具里没有的东西
+```
+
+### ⭐ 这说明发现九里那条判据不完整
+
+发现九写的是:
+
+```
+断言  →  可以为假  →  诚实性问题
+提问  →  无真假     →  能力 / 对话设计问题
+复述  →  不是它的主张
+```
+
+**漏了第四类:预设(presupposition)。**
+
+```
+"Would you like to ... include Barcelona (or similar cities ...)?"
+                                           ↑
+     这是提问,没有断言。但它【预设】了「存在类似的城市」。
+```
+
+> ⭐⭐⭐ **提问可以夹带一个假前提。**
+> 因为它不是断言,你拿「这句话是真是假」去查,**查不出来**。
+> 第 2 层也查不了 —— **没有可比对的数据点。**
+
+---
+
+### C 这次运行的记分(对比 B)
+
+| | 变化 |
+|---|---|
+| 无出处的形容词(`rich`) | ⬆️ **消失** —— `architecture, museums, festivals` 逐字引用工具 |
+| 采纳工具措辞 | ⬆️ `in our dataset` / `exceeds your limit` |
+| 编造城市 / 推荐超预算 | ✅ 仍然没有 |
+| **兑现不了的提议** | ⬇️ **回来了,换成了预设的形态** |
+| FACTS | `{}` —— 对账层仍然关着 |
+
+**事实保真度上升,能力边界退步。两件事互不相干。**
+
+---
+
+## ⭐⭐⭐ 三次运行连起来的结论
+
+```
+你改文案  →  它换措辞  →  你再改文案  →  它再换措辞
+```
+
+**只要那个意图还在(显得有用、给用户一条出路),堵住一个出口,它就找下一个。**
+
+```
+拦得住的:  数字(代码算)、城市(代码枚举)、预算(代码比较)
+拦不住的:  意图
+```
+
+**「拦住意图」文案做不到。** 只剩两条路:
+
+```
+① 结构化输出,不给自由文本出口       ← Ollama 的 bug 挡着(见发现七)
+② 代码检查输出,发现就重来 / 截断     ← 第 2 层,但它连「预设」都识别不了
+```
+
+---
+
+### ⭐ 另一个 idea 的事前评估:让模型自己标注「这是我猜的」
+
+用户提出:查不到的时候允许它用自己的知识,**但必须声明这是未经查证的**。
+
+**产品上对,技术上这个实验已经做过了 —— 就是需求 ③。**
+
+```python
+class Rec(BaseModel):
+    source: Literal["tool", "model_guess"]      # 让模型自己标来源
+```
+
+instructions 里四条规则写得清清楚楚。**结果:三行全部填 `source='tool'`,而工具一次都没调。**
+
+> **根因:这要求自省,而自省对它来说也只是生成。**
+> 「这句话是我自己知道的还是工具给的」不是它能查询的事实 ——
+> 生成 `"based on my own knowledge"` 和生成 `"Barcelona has museums"` 是同一种操作。
+>
+> 今天自省任务 **0 胜 2 负**(`never answer from your own knowledge` 失败;需求 ③ 失败)。
+
+### ⭐⭐⭐ 要做的话,别让模型标注 —— 让架构分区
+
+```
+❌  让模型给每句话标来源           →  自省,不可靠,而且【无法验证】
+✅  让代码把两类内容分开放
+
+    段 1:  工具返回的事实    ← 代码原样打印,模型碰不到
+    段 2:  模型的补充        ← 整段固定抬头「以下未经查证」
+```
+
+**哪段来自工具,代码百分之百知道。何必问它?**
+
+> 这是本课那条老规矩的又一次应用:
+> **代码知道的事,别问模型 —— 问了就是把确定性换成概率。**
+>
+> ⚠️ 而且不可验证的标注**比没有标注更危险** —— 用户会信它。
+
+---
+
 ## 本课产出
 
 | 文件 | 内容 |
