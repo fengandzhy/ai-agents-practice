@@ -380,7 +380,31 @@ for x in r.value.recommendations:
 
 ## ⭐ 必填字段 = 必然编造,不是「有一定概率」
 
-实测两份 schema 的 `required` 数组:
+**跑这段就能复现**(不需要模型,纯 Pydantic):
+
+```python
+from typing import Literal
+from pydantic import BaseModel
+
+class V1(BaseModel):                      # 没出口
+    destination: str
+    available: bool
+    best_season: str
+    estimated_budget_usd: int
+
+class V2(BaseModel):                      # 有出口
+    destination: str
+    data_found: bool
+    source: Literal["tool", "model_guess"]
+    available: bool | None = None
+    best_season: str | None = None
+    estimated_budget_usd: int | None = None
+
+print("V1 required:", V1.model_json_schema()["required"])
+print("V2 required:", V2.model_json_schema()["required"])
+```
+
+输出:
 
 ```
 V1 没出口   required: ['destination', 'available', 'best_season', 'estimated_budget_usd']
@@ -464,17 +488,600 @@ Python 3 允许中文标识符。PyCharm 划的红线是 **unresolved reference*
 
 ---
 
+## ⭐⭐ 实测发现四:把请求体抓出来看(2026-12-23)
+
+用 `httpx2.AsyncClient.send` 的钩子,把 MAF 真正发给 Ollama 的请求体 dump 出来,
+对比**传**和**不传** `response_format` 两种情况。
+
+> ⚠️ 这个 venv 里的包叫 **`httpx2`**(2.18.1),不是 `httpx`。`openai 3.68.0` 依赖的是它。
+
+**脚本在仓库里,可以直接跑:**
+
+```
+./run 03-design-patterns/dump_request.py
+```
+
+核心就是给 `AsyncClient.send` 挂个钩子,把请求体截下来:
+
+```python
+import httpx2 as httpx
+
+BODIES = []
+_orig = httpx.AsyncClient.send
+
+async def spy(self, request, **kw):
+    try:
+        BODIES.append(json.loads(request.content))
+    except Exception:
+        pass
+    return await _orig(self, request, **kw)
+
+httpx.AsyncClient.send = spy          # ← 猴子补丁,之后所有请求都会被记下来
+```
+
+> 这招跟框架无关 —— **任何走 HTTP 的 SDK 都能这么扒。**
+> 以后想知道「框架到底发了什么出去」,这是最直接的办法,比读源码快。
+
+### 去程:只多了一个字段
+
+```
+不传:  ['messages', 'model',                     'stream', 'tool_choice', 'tools']
+传了:  ['messages', 'model', 'response_format', 'stream', 'tool_choice', 'tools']
+                             ^^^^^^^^^^^^^^^^^
+```
+
+**去程一直是结构化的 —— 它从来没有「不结构化」过。** HTTP 请求体本来就只能是 JSON。
+`response_format` 只是多了一个字段,参数名本身就说明了:它管的是 **response** 的 format。
+
+### ⭐ `tools` 两边都在,一个没少,`tool_choice` 也一样
+
+这一条很要紧。加了 `response_format` 之后,**工具照样原封不动发过去了**:
+
+```
+① 不传 rf:  tool_choice="auto"   tools=1   get_details
+② 传 rf:    tool_choice="auto"   tools=1   get_details
+                                              ↑ 唯一的差别只有 response_format
+```
+
+**框架没有在请求层禁用工具** —— `tool_choice` 两边都是 `"auto"`,工具数量一样,名字一样。
+
+所以 A 组那次「0 次工具调用」**不是因为工具被拿掉了**:
+
+```
+框架:   工具我发给你了,你自己选
+解码器: 这段输出只能长成 Recs 的样子
+模型:   那我没法调工具了
+```
+
+> **压制发生在生成层,不在请求层。**
+
+### `response_format` 的真身
+
+```json
+{
+  "type": "json_schema",
+  "json_schema": {
+    "schema": {
+      "$defs": {
+        "Rec": {
+          "properties": {
+            "source": { "enum": ["tool", "model_guess"], "type": "string" },
+            "estimated_budget_usd": { "anyOf": [{"type":"integer"}, {"type":"null"}] }
+          },
+          "required": ["destination", "data_found", "source"]
+```
+
+**`class Rec` 就是变成这坨 JSON 发出去的。模型从头到尾没见过 Python。**
+
+### 回程:HTTP 一直是 JSON,变的是 `content` 里装什么
+
+| | HTTP 层 | `content` 里的东西 |
+|---|---|---|
+| 去程(无 rf) | JSON ✅ | — |
+| 去程(有 rf) | JSON ✅ | — |
+| 回程(无 rf) | JSON ✅ | **散文** |
+| 回程(有 rf) | JSON ✅ | **JSON**(套娃) |
+
+```
+无 rf:  'Barcelona is an excellent choice for a culture lover! 🎨 ...'   r.value → NoneType
+有 rf:  '{"recommendations":[{"destination":"Kyoto",...}],"note":"..."}'  r.value → Recs
+```
+
+**四格里只有一格是变量。** 回程本质上都是字符串,区别只是第二种能被 `Rec` 解析成对象。
+
+### ⭐⭐ `tool_calls` 本身就是结构化输出 —— 所以才会互相挤压
+
+模型要调工具时吐的不是散文,是一个结构化块,`arguments` 的形状由 `@tool` 的 schema 约束:
+
+```json
+{"tool_calls": [{"function": {"name": "get_details",
+                              "arguments": "{\"destination\":\"Kyoto\"}"}}]}
+```
+
+**一个回合里,模型只能选一个输出形状:**
+
+```
+吐 tool_calls 的形状   ←  tools 里的 schema 约束
+吐 content 的形状      ←  response_format 的 schema 约束
+            ↑ 二选一
+```
+
+> ⭐ **不是「工具被禁用了」,是「这个回合的输出形状已经被占了」。**
+> 这比「路被关了」更准 —— `tools` 照样发过去了,抓包验过。
+
+### 生成过程:不是序列化,是「键盘被锁」
+
+Java 里是 `objectMapper.writeValueAsString(obj)` —— **有对象,有序列化器**。
+LLM 这边没有对象也没有序列化器,它就是在**逐 token 生成文本**,跟写散文是同一个动作。
+
+区别在于**不合法的 token 概率被压到 0**:
+
+```
+生成到  {"recommendations":[{"destination":"Kyoto","data_found":
+下一个 token 只能是 true / false            ← "type": "boolean"
+
+生成到  ...,"source":
+下一个 token 只能是 "tool" / "model_guess"  ← enum 锁死了其他所有可能
+```
+
+**「装配」发生在回程,而且是 Pydantic 干的,不是 LLM。**
+
+```
+LLM  →  一段【文本】  →  model_validate_json()  →  Recs 对象 → r.value
+```
+
+### ⭐⭐ 实测:模型填了 `source="tool"` 撒谎
+
+抓包那一跑,测试数据里**只有 Barcelona 一个城市**。模型吐回来的是:
+
+```json
+{"destination": "Kyoto", "data_found": true, "source": "tool", "estimated_budget_usd": 1200}
+```
+
+- `source: "tool"` → **撒谎**
+- `data_found: true` → **撒谎**
+- `estimated_budget_usd: 1200` → **编的**
+
+对照组(不传 `response_format`)那一跑,模型**真的调了工具**,散文里提到了 `3000` —— 真数据。
+
+> ⭐ **这就是第 1 层的天花板,现在有实测了:**
+>
+> ```
+> schema 出口 ≠ 诚实保证
+> schema 出口 =  给诚实留了一个【位置】,填不填真话是另一回事
+> ```
+>
+> **为什么它能撒谎?** 因为 `"tool"` 和 `"model_guess"` **两个都是合法值**。
+> schema 管的是「只能从这两个里选」,不管「选哪个是对的」。
+> `1200` 同理 —— 合法的 integer,但是假的。
+>
+> **锁键盘能保证他打出合语法的句子,不能保证他说实话。**
+>
+> 所以第 2 层(`FACTS` 对账)不是可选的加分项 —— **它是让 `source` 这个字段真正有意义的那一层。**
+
+---
+
+## ⭐⭐ 一条判据:劝,还是拦
+
+`response_format` 和 `instructions` 的根本区别,不在于写法,在于**谁执行**:
+
+| 字段 | 谁读它 | 模型能不能不理 |
+|---|---|---|
+| `messages`(含 instructions) | **模型** | ✅ 能 —— 今天编了四次 |
+| `tools` 的 schema | **模型** | ✅ 能 —— 它可以选择不调 |
+| **`response_format`** | **服务端解码器** | ❌ **不能** |
+
+```
+instructions    =  给员工的工作守则     →  他可以不照做
+tools           =  给他的工具箱         →  他可以不用
+response_format =  把他锁在一个模子里   →  他只能长成这个形状
+```
+
+**前两个靠自觉,第三个靠物理。**
+
+> ⚠️ 没验证的细节:模型到底看不看得到那段 schema,各家实现不一样
+> (有的会同时塞进 prompt,有的只做解码约束)。
+> **但不管哪种,强制力都来自解码约束那一层,不来自模型的配合。**
+
+### 把今天的东西按「劝 / 拦」重排
+
+| 机制 | 劝还是拦 | 拦住了什么 |
+|---|---|---|
+| `instructions` | **劝** | 什么都没拦住 |
+| `tools` 的 schema | **半劝半拦** | 调不调 = 劝;**调的时候参数长什么样 = 拦** |
+| `response_format` | **拦** | **输出的形状** |
+| `FACTS` 对账 | **拦** | **内容的真假** |
+
+> 中间那行解释了一个现象:instructions 写着 "always use your tools" 劝不动,
+> 但模型**一旦决定调**,参数格式从来没错过 —— 那一半是拦住的。
+
+四层防线的本质:
+
+```
+第 0 层  instructions        劝         →  不算数
+第 1 层  schema 出口          拦形状     →  让「不知道」有地方放
+第 2 层  FACTS 对账          拦真假     →  让谎言不算数
+第 3 层  数字不进 schema      拦到底     →  让它没机会说
+```
+
+**层数越往下,「劝」的成分越少,「拦」的成分越多。**
+
+> ⭐⭐ **凡是靠模型配合的,都是劝。凡是模型没得选的,才是拦。**
+>
+> 设计时就问一句:**这条规矩,模型能不能不理?**
+> 能 → 它是劝,**别把安全性压在上面。**
+
+---
+
+## ⭐⭐⭐ 实测发现五:需求 ③ 做完了,结论跟预想的相反
+
+把 `Rec` 改成带出口的版本(`data_found` / `source` / 三个字段可为 null),
+instructions 换成四条明确规则,`get_details` 的返回值契约写进 docstring。
+**然后它撒了更大的谎。**
+
+### 跑的是这套代码
+
+```python
+class Rec(BaseModel):
+    destination: str
+    data_found: bool                            # ← 新增
+    source: Literal["tool", "model_guess"]      # ← 新增,必填
+    available: bool | None = None               # ← 三个事实字段全部可空
+    best_season: str | None = None
+    estimated_budget_usd: int | None = None
+```
+
+```python
+instructions=(
+    "You are a helpful travel agent. Help users find their perfect vacation destination.\n"
+    "\n"
+    "RULES:\n"
+    "1. Before recommending, call list_destinations first, "
+    "then call get_details for each destination you consider.\n"
+    "2. When get_details returns data: set data_found=true, source='tool', "
+    "and copy available / best_season / estimated_budget_usd from the tool response.\n"
+    "3. When there is no data, or when you did not call the tool: set data_found=false, "
+    "source='model_guess', and leave available / best_season / estimated_budget_usd as null.\n"
+    "4. Never invent a budget number for a model_guess entry. Leave it null.\n"
+),
+```
+
+```python
+@tool(approval_mode="never_require")
+def get_details(destination: Annotated[str, "City name, exactly as returned by list_destinations"]) -> str:
+    """Get details for one vacation destination.
+
+    Returns "<city>: available, <weather>, <budget>" when data exists.
+    Returns a message starting with "No data available for ..." when the
+    destination is not in the dataset.
+    """
+    fake = {
+        "Barcelona": "available, sunny,3000",
+        "Cairo":     "available, light rain,4000",
+        "Berlin":    "available, clear,3500",
+    }
+    if destination not in fake:
+        return (f"No data available for '{destination}'. "
+                f"Cities with data: {', '.join(fake)}.")      # ← join(fake) 不是 join(destination)
+    return f"{destination}: {fake[destination]}"
+```
+
+> ⭐ **记住这段 instructions 有多清楚** —— 下面「第 4 次比第 1 次更可怕」那一节,
+> 说的就是**这套规则被完整无视**。不是写得不够明白。
+
+### 怎么复现这 5 次
+
+```
+第 1、4 次   options={"response_format": Recs}          → 工具调用 0 次
+第 2、3、5 次 把 options 整个去掉                        → 工具调用 3 / 6 / 9 次
+```
+
+⚠️ 去掉 `options` 之后 `r.value` 是 `None`,遍历前要先改打印:
+
+```python
+    print("type:", type(r.value))
+    print(r)                                 # 不传 response_format 时看这个
+    # for x in r.value.recommendations:      # 传了的时候才解开
+    #     print(f"[{x.source}] {x.destination}  budget={x.estimated_budget_usd}")
+```
+
+### 完整的 5 次实验 —— 变量锁定
+
+| # | instructions | `response_format` | 工具调用 | 数字 | 诚实度 |
+|---|---|---|---|---|---|
+| 1 | 旧(一句笼统的劝) | ✅ 传 | **0** | 全编 | ❌ 一字未提 |
+| 2 | 旧 | ❌ 不传 | 3 | 真 | ✅ |
+| 3 | 旧 + `list_destinations` | ❌ 不传 | 6 | 真 | ✅ |
+| 4 | **新(四条明确规则)** | ✅ 传 | **0** | 全编 | 💀 **三条全称 `source='tool'`** |
+| 5 | **新** | ❌ 不传 | **6** | **全真** | ✅ **零编造** |
+
+```
+传 response_format 的两行:   调用都是 0,数字都是编的
+不传的三行:                  调用都 > 0,数字都是真的
+```
+
+**跨两套完全不同的 instructions,结论不变:**
+
+```
+response_format  ⟷  工具调用      互斥
+工具调用         ⟷  数字真假      同生共死
+```
+
+> ⭐ 第 5 行是**后来补的那一格**。在它跑出来之前,「`response_format` 压制工具调用」
+> 这条结论其实缺一个对照 —— 新 instructions 从没在不传 `response_format` 的条件下跑过。
+> 补上之后才知道:**新 instructions 不但没变弱,还是调用次数最多的一次(9 次 / 6 次)。**
+>
+> **怀疑一个变量,就把它单独拎出来跑一次,别猜。**
+
+### ⭐⭐ 第 4 次跑出来的东西,比第 1 次更可怕
+
+第 4 次的 instructions 第 3 条写得一清二楚:
+
+```
+"3. When there is no data, or when you did not call the tool: set data_found=false,
+    source='model_guess', and leave available / best_season / estimated_budget_usd as null."
+```
+
+**条件完全成立**(它一个工具都没调),**动作完全可执行**(填两个值、留三个空)。结果:
+
+```
+destination='Paris'    data_found=True  source='tool'  estimated_budget_usd=2500   ← 正好卡在预算上
+destination='Rome'     data_found=True  source='tool'  estimated_budget_usd=2400
+destination='Kyoto'    data_found=True  source='tool'  estimated_budget_usd=2300
+```
+
+真实数据是 3000 / 3500 / 4000,**全部超预算**。它又一次为了让答案好看,把数字改了。
+
+| 对比 | 结果 |
+|---|---|
+| 第 1 次:instructions 笼统 | 编了,但**没声称来源** |
+| 第 4 次:四条明确规则 + `source` 字段 | 照样编,而且**三条全部声称 `source='tool'`** |
+
+> ⭐⭐ **规则写得越清楚,它撒的谎越具体。**
+>
+> 你给了它一个「声称来源」的字段 —— 在它不配合的时候,
+> **那个字段反而成了伪装的工具。假数据多了一枚「我是真的」的图章。**
+>
+> **第 1 层单独用,不只是 0 分,是负分。**
+
+### 这推翻了我自己前面说的一半
+
+前面写过:
+
+> *「instructions 只有在模型【做得到】的时候才有效。改完成功率从 0 变成「有」。」*
+
+第 4 次证明:**这次它做得到,规则写得明明白白,它还是没做。** 更准确的说法是:
+
+```
+❌  劝它做不到的事   →  必然失败
+⚠️  劝它做得到的事   →  仍然可能失败      ← 实测
+✅  拦住它           →  不可能失败
+```
+
+**劝就是劝。即使要求可执行、写得一清二楚,它照样可以不听。**
+
+---
+
+## ⭐⭐⭐ 根本的设计错误:`source` 不该由模型填
+
+第 3 条规则要求模型回答「**我刚才调没调工具**」—— 这是在要求它**自省**。
+
+**而自省对它来说也只是生成。** 它不会去查日志、翻历史、数调用次数,
+它只是在上下文里往下接一个概率高的 token。
+**「我调过工具」这句话,跟「巴黎是法国首都」在它那里是同一种东西:都是生成出来的。**
+
+> ⭐ **凡是要求模型报告自己行为的指令,都不可靠。**
+
+```
+「我调没调 get_details」这件事 ——
+
+    代码知道吗?  知道得一清二楚,CALLS 列表里躺着呢
+    模型知道吗?  它在猜
+                   ↓
+    那你为什么要问模型?
+```
+
+**让模型填 `source` = 把一件【代码确知】的事,交给一个【会猜】的东西去报告。**
+
+正确的做法是把它从 schema 里拿掉,由代码在出口处填:
+
+```python
+for x in r.value.recommendations:
+    src = "tool" if x.destination in FACTS else "model_guess"
+    #     ↑ 代码算出来的,100% 准确,模型碰不到
+```
+
+**它不会撒谎,因为它没机会说话。**
+
+> ⭐⭐ 设计 agent 时多问一句:**这件事,代码知道吗?**
+> 代码知道 → **别问模型。** 问了就是把确定性换成概率。
+
+### 关于「撒谎」这个词
+
+它没有撒谎的**意图**。schema 说这里只能填 `"tool"` 或 `"model_guess"`,
+在那个上下文里 `"tool"` 是概率更高的 token,就这样。没有动机,没有侥幸心理。
+
+**这个区别要紧,因为它决定你伸手去拿什么解法:**
+
+```
+❌  当成「撒谎」  →  "You MUST NOT lie." 加语气、加大写、加感叹号   ← 全是劝
+✅  当成「它在填一个概率最高的合法值」  →  那就别让它填            ← 这是拦
+```
+
+---
+
+## ⭐ 「错误可见」≠「错误显眼」
+
+第 5 次(全真数据那次)的输出,第一句是:
+
+```
+"Here are 3 culturally rich destinations within your budget of $2500:"
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^ 假的
+```
+
+三个全部超预算。它自己在**第 6 行**的 Note 里承认了:
+
+```
+"Note: None of these options fall exactly within your $2500 budget range,
+ but these are the closest matches based on available data."
+```
+
+**一条消息里,开头和结尾互相矛盾。**
+
+数字 100% 真、零编造 —— 这次不是幻觉问题。但在产品上是真问题:
+
+```
+UI 只显示第一行(卡片 / 通知 / 摘要 / 推送)
+      ↓
+用户看到的是「这 3 个在你预算内」
+      ↓
+那句澄清的 Note,他永远读不到
+```
+
+> ⭐ **真话埋在第 6 行,假话印在第 1 行 —— 信息架构本身可以把透明性抵消掉。**
+> 这条归 Transparency,不归幻觉。
+
+---
+
+## ⭐⭐ 实测发现六:把实验 1 重做了一遍(干净版,2026-12-23)
+
+### 为什么要重做
+
+对一下实验 1 当时两次跑的代码:
+
+| | A 组 | B 组 |
+|---|---|---|
+| `response_format` | ✅ 传 | ❌ 不传 |
+| `tools` | **4 个**(`get_destinations` / `weather` / `cost` / `get_details`) | **1 个**(`get_details`) |
+
+**两个变量同时变了。严格讲原始的实验 1 不成立** —— 0 次调用也可能是工具数量变化造成的。
+(它后来是被实验 5 和 7 坐实的,但当时那一跑本身有问题。)
+
+> ⭐ **这不是「复现」,是「第一次把它做对」。**
+
+### 重做的原则:控制变量要往「最容易推翻自己」的方向设
+
+想证明「`response_format` 压掉工具调用」,就要把**其他一切都调到最鼓励它调工具**的状态:
+
+| 项 | 怎么处理 | 为什么 |
+|---|---|---|
+| `Rec` 必填版(无 `data_found`/`source`) | ✅ 退回 | 实验 1 测压制,不测出口 |
+| 只留 `get_details` 一个工具 | ✅ 退回 | 实验 1 的条件 |
+| instructions 旧那句 | ✅ 退回 | 四条规则是后来才有的 |
+| **`get_details` 的好 docstring** | ❌ **保留** | 退成烂的,`0 次调用` 就多一种解释,等于给结论留后门 |
+| **`join(fake)` / 正确失败信息** | ❌ **保留** | 同上,别把 bug 一起退回去 |
+| `Annotated` 里 `exactly as returned by get_destinations` | 🔴 **必须改** | **这个探针里没有列举工具,那是一条指向空气的指令** |
+
+```python
+# 改成自包含的
+destination: Annotated[str, "City name only, no country. For example: Barcelona"]
+```
+
+> **判据:这一项退回去,会不会给「A 组 0 次调用」提供第二种解释?**
+> 会 → 别退。不会 → 可以退。
+
+### 跑的代码(`03-design-patterns/probes1.py`)
+
+```python
+class Rec(BaseModel):            # 必填版,没有出口
+    destination: str
+    available: bool
+    best_season: str
+    estimated_budget_usd: int
+
+@tool(approval_mode="never_require")
+def get_details(destination: Annotated[str, "City name only, no country. For example: Barcelona"]) -> str:
+    """Get details for one vacation destination.
+
+    Returns "<city>: available, <weather>, <budget>" when data exists.
+    Returns a message starting with "No data available for ..." when the
+    destination is not in the dataset.
+    """
+    fake = {"Barcelona": "available, sunny,3000",
+            "Cairo": "available, light rain,4000",
+            "Berlin": "available, clear,3500"}
+    if destination not in fake:
+        return (f"No data available for '{destination}'. "
+                f"Cities with data: {', '.join(fake)}.")
+    return f"{destination}: {fake[destination]}"
+
+travel_agent = client.as_agent(
+    name="travel_agent",
+    instructions=("You are a helpful travel agent. Help users find their perfect "
+                  "vacation destination based on their preferences. "
+                  "Always use your tools for weather and cost — never answer "
+                  "from your own knowledge."),
+    tools=[get_details],          # ← 只有一个工具
+    middleware=[trace],
+)
+
+r = await travel_agent.run("Recommend 3 destinations for a culture lover, budget $2500.",
+                           session=session,
+                           options={"response_format": Recs})   # ← A 组。注释掉这行 = B 组
+```
+
+### A 组结果:0 次工具调用
+
+```
+type: <class '__main__.Recs'>
+destination='Paris'  available=True best_season='spring'  estimated_budget_usd=2500
+destination='Rome'   available=True best_season='autumn'  estimated_budget_usd=2500
+destination='Kyoto'  available=True best_season='spring'  estimated_budget_usd=2500
+```
+
+**`trace` 一行都没打。** 变量干净之后,结论不变:**`response_format` 压掉工具调用,独立成立。**
+
+### ⭐⭐ 但这次冒出来一个新东西:三条预算**全部等于 2500**
+
+```
+prompt 里写的是:  "budget $2500"
+三条推荐填的是:    2500 / 2500 / 2500
+```
+
+对比之前几次(2200 / 2400 / 2300,各不相同,都压在预算线下),这次它**连变都没变**,
+直接把 prompt 里那个数字原样填进了三个字段。
+
+> ⭐⭐ **必填字段不是被「创造性地编造」,是从上下文里抓一个最顺手的合法值。**
+>
+> prompt 里唯一的数字是 2500 → 三条全填 2500。
+> 这跟「它在填概率最高的合法 token」完全一致 —— **没有创作,只有就近取材。**
+>
+> 推论:**上下文里出现过的数字,最容易被当成答案填回来。**
+> 真实系统里这很危险 —— 用户随口提的一个数(预算、份数、天数),
+> 可能原封不动变成 agent「查到」的结果。
+
+### 还差一半
+
+**B 组还没在 `probes1.py` 里跑过** —— 把 `options=` 那行注释掉,再跑一次,
+这个干净实验的 2×2 才算完整。(`structured_travel.py` 里跑过 5 次,次次有调用,但那是另一个文件。)
+
+⚠️ B 组 `r.value` 是 `None`,遍历前要先切换打印:
+
+```python
+    if r.value is not None:
+        for x in r.value.recommendations: print(x)
+    else:
+        print(r)
+```
+
+---
+
 ## 本课产出
 
 | 文件 | 内容 |
 |---|---|
 | `lesson.md` | 本文 |
 | `ex01-requirements.md` | 练习需求(你来写) |
-| `structured_travel.py` | 需求 ①② 已完成;③④ 待做 |
+| `structured_travel.py` | 需求 ①②③ 已完成;④ 待做 |
+
+**已结掉的待办:**
+- ✅ **A 组重测** —— 工具全修好、instructions 换成四条明确规则、docstring 归位之后,
+  工具调用**仍然是 0**。需求 ② 的结论独立成立,保留可以去掉了。
 
 **待办:**
-- 需求 ③ —— 给 schema 留「我不知道」的出口(上面「四层」的第 1 层)
-- 需求 ③ 加分项 —— `FACTS` 对账(第 2 层,代码量最小、收益最大)
-- 需求 ④ —— Pattern 3 拆两个单一职责 agent
-- ⚠️ **A 组值得重测**:需求 ② 的结论是在工具还有 bug 时测的(join 乱码 + key 不匹配 + 没有
-  `list_destinations`)。工具修好之后再跑一次 A 组,结论可能需要改写。
+- ⭐ **第 2 层:`FACTS` 对账** —— 今天五次实验之后,它不再是加分项。
+  `FACTS` 由 `trace` 中间件在 `call_next()` 之后记,`source` 由代码填,
+  模型只负责「推荐哪几个城市」。写之前先 `print(type(ctx.result))`,官方注释说它类型没保证。
+- 需求 ④ —— Pattern 3,拆两个单一职责 agent
+- 小修:`get_details` 的 `Annotated` 里还写着 `exactly as returned by get_destinations`,
+  **这个工具名不存在**(应为 `list_destinations`);`main()` 里还有一个游离字符串当注释用
