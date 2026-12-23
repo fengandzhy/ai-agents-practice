@@ -5,6 +5,7 @@ from agent_framework import tool, function_middleware, FunctionInvocationContext
 from provider import get_client, rule
 
 CALLS: list[str] = []
+FACTS: dict[str, str] = {}
 
 class Rec(BaseModel):
     destination: str
@@ -39,8 +40,12 @@ async def trace(ctx: FunctionInvocationContext, call_next):
     CALLS.append(ctx.function.name)
     print(f"    -> {ctx.function.name}({dict(ctx.arguments)})", flush=True)
     await call_next()
-
-
+    # print(f"       <- {type(ctx.result).__name__}: {ctx.result!r}"[:200], flush=True)
+    # print(f"       <- {[(c.type, c.text, c.result) for c in ctx.result]}"[:300], flush=True)
+    if ctx.result and ctx.function.name == "get_details":
+        txt = ctx.result[0].text
+        if not txt.startswith("No data"):
+            FACTS[ctx.arguments["destination"]] = txt
 
 async def main() -> None:
     client = get_client()
@@ -64,7 +69,7 @@ async def main() -> None:
                                )
     print("type:",type(r.value))
     print(r)
-
+    print("FACTS:", FACTS)
     # for x in r.value.recommendations:
     #     print(x)
 
