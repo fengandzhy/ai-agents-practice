@@ -1,11 +1,12 @@
 import asyncio
+import re
 from typing import Annotated, Literal, Any
 from pydantic import BaseModel
 from agent_framework import tool, function_middleware, FunctionInvocationContext
 from provider import get_client, rule
 
 CALLS: list[str] = []
-FACTS: dict[str, str] = {}
+FACTS: dict[str, int] = {}
 
 class Rec(BaseModel):
     destination: str
@@ -24,6 +25,10 @@ def search_destinations(max_budget: Annotated[int, "Maximum budget in USD"]) -> 
         "Cairo": (3300, "ancient history, pyramids"),
         "Berlin": (3500, "modern art, nightlife, history"),
     }
+    FACTS.update({
+        city:cost
+        for city,(cost,attractions) in destinations.items()
+    })
 
     matches = {
         city: (cost,attractions)
@@ -100,6 +105,12 @@ async def main() -> None:
     print("FACTS:", FACTS)
     # for x in r.value.recommendations:
     #     print(x)
+    text =  text = str(r) + " Also Lisbon at $2000."
+    known = set(FACTS.values()) | {2500}
+    for found in re.findall(r"\$(\d+(?:,\d{3})*)", text):
+        amount = int(found.replace(",", ""))
+        if amount not in known:
+            print(f"⚠️ 输出里的 ${amount} 没有出处")
 
 if __name__ == "__main__":
     asyncio.run(main())
